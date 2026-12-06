@@ -44,9 +44,8 @@
             <span class="label">2025-present</span>
           </header>
           <p>
-            Building a developer "platform in a box", making it easy to build
-            your organization on Platform Engineering best principles. A single
-            installation sets up everything application teams need to ship and
+            Building a developer "platform in a box". A single installation sets
+            up everything application teams need to ship and
             run services: cloud infrastructure, Kubernetes clusters, CI/CD
             pipelines, GitOps, logging and alerting, all inside the
             organization's own cloud accounts.
@@ -128,22 +127,17 @@
             scanners that produce point clouds and 3D models.
           </p>
           <p>
-            The core problem: as the company scaled, data management evolved
-            organically into tightly coupled "scraper-style" pipelines. Teams
-            faced a false choice between brittle systems that break on schema
-            changes, or slow systems requiring cross-team coordination for every
-            change. AI and robotics experts were spending more time debugging
-            pipelines than advancing core technologies.
+            As the company grew, data flow had turned into tightly coupled
+            scraper-style pipelines. Any schema change either broke downstream
+            consumers or required cross-team coordination, leaving robotics and
+            AI engineers stuck debugging data pipelines.
           </p>
           <p>
-            The solution was a platform organized around domains with clear
-            ownership, bilateral API contracts (consumer-specific APIs rather
-            than one shared API), and abstraction layers freeing domain owners
-            from infrastructure concerns. Consumers authenticate once, then get
-            route-level access approved by each domain's owner. The platform
-            includes an edge proxy with write buffering and read caching for
-            offline factory floor operation, syncing to cloud when bandwidth
-            allows.
+            I designed a domain-owned platform with consumer-specific API
+            contracts instead of one shared API. Consumers authenticate once and
+            get route-level access approved by each domain owner. An edge proxy
+            handles write buffering and read caching on the factory floor,
+            syncing to the cloud when bandwidth allows.
           </p>
           <p>
             Data now reaches AI model training and robot operations in real
@@ -152,8 +146,7 @@
             platform is designed for a 100x increase in data volume.
           </p>
           <p>
-            Delivered via 3-week POC, 6-month build, and 3-month extension. The
-            platform now powers production robotics operations. Read the
+            Read the
             <a href="https://navalia.io/work/accelerating-path-robotics-ai-driven-growth-with-a-modern-data-platform/">case study</a>.
           </p>
           <p class="label tech">
@@ -167,9 +160,7 @@
             <span class="label">2023-2024</span>
           </header>
           <p>
-            Full stack engineer on the web ordering platform for Wendy's, one of
-            the world's largest quick service restaurant chains with 7,000+
-            locations globally.
+            Full stack engineer on Wendy's web ordering platform.
           </p>
           <p>
             Served as liaison between the web development and platform
@@ -183,14 +174,11 @@
           <p>
             Contributed to
             <a href="https://www.wendys.com/blog/drive-thru-innovation-wendys-freshai">FreshAI</a>,
-            Wendy's AI-driven drive-thru ordering system built with Google
-            Cloud. FreshAI processes tens of thousands of orders daily across
-            hundreds of restaurants with 99% accuracy.
+            Wendy's AI drive-thru ordering system built with Google Cloud.
           </p>
           <p>
-            Kickstarted a modern Next.js 14 rewrite of the 318K-line ordering
-            application, introducing Server Components, Zustand state
-            management, and domain-driven architecture.
+            Kickstarted a Next.js rewrite of the legacy ordering application,
+            introducing Server Components and Zustand.
           </p>
           <p class="label tech">
             React, Next.js 14, TypeScript, Redux, Zustand, Docker, Kubernetes,

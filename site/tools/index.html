@@ -55,9 +55,7 @@
           Terraform is my go-to for infrastructure as code - I've built
           multi-environment platforms on both AWS and GCP with reusable module
           patterns. Kubernetes for container orchestration, with Helm for
-          packaging and ArgoCD for GitOps deployments. I design infrastructure
-          with clear boundaries between foundation, shared services, and
-          application-specific resources.
+          packaging and ArgoCD for GitOps deployments.
         </p>
 
         <h2>ci/cd &amp; automation</h2>
@@ -71,11 +69,11 @@
 
         <h2>data platforms</h2>
         <p>
-          I design domain-driven data platforms with clear ownership boundaries.
-          PostgreSQL for relational data, with per-domain schemas and bilateral
-          API contracts. Experience with edge architectures - write buffering
-          and read caching for offline operation with cloud sync. Focus on
-          reducing coupling between domains so teams can evolve independently.
+          PostgreSQL for relational data, usually split into per-domain schemas
+          with consumer-specific API contracts so teams aren't stepping on each
+          other. I've also built edge proxies with local write buffering and
+          read caching for offline factory floors that sync to the cloud when
+          bandwidth allows.
         </p>
 
         <h2>testing</h2>
@@ -108,16 +106,9 @@
           platform frameworks, API gateways, and service mesh architecture.
         </p>
         <p>
-          I focus on developer experience - CLI tools to scaffold new services,
-          client libraries in multiple languages, safe self-service so engineers
-          can create resources without impacting others.
-        </p>
-
-        <h2>observability</h2>
-        <p>
-          OpenTelemetry for distributed tracing - browser to database with a
-          single trace ID. Experience instrumenting both frontend applications
-          and backend services for end-to-end request tracing.
+          I care a lot about developer experience: CLI scaffolding for new
+          services, client libraries, and self-service tooling so engineers
+          don't have to file tickets to spin up resources.
         </p>
 
         <h2>my workflow</h2>
