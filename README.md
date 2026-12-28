@@ -16,8 +16,9 @@ site through a server rather than as files.
 
 - `site/` is published as-is. Each page is an `index.html` in its own directory,
   so URLs stay `/projects/`, `/background/` and so on.
-- `site/style.css` holds every style. Text uses the system font, and colors
-  follow the visitor's system light or dark setting.
+- `site/style.css` is the stylesheet source of truth. After editing it, run
+  `python3 scripts/sync-css.py` to minify and inline it into each page's `<head>`
+  so first paint takes a single round-trip.
 - The header and footer are repeated in each page. Change them everywhere when
   editing navigation.
 

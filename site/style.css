@@ -114,6 +114,11 @@ a:hover {
   text-decoration: none;
 }
 
+.home picture {
+  display: block;
+  flex: none;
+}
+
 .home img {
   width: 32px;
   height: 32px;
