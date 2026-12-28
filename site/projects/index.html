@@ -46,27 +46,29 @@
             <span class="meta">2024 – present</span>
           </header>
           <p>
-            I'm currently building a "platform in a box" that installs into an
-            organization's own cloud accounts and sets up the cloud
-            infrastructure, Kubernetes clusters, CI/CD pipelines, GitOps,
-            logging, and alerting that application teams need to run services in
-            production.
+            I'm turning the kind of internal platform I've built for individual
+            clients into a product companies install straight into their own
+            cloud accounts. An app team drops a small manifest into their repo
+            saying what a service needs, and pushing to main takes care of the
+            infrastructure, deploys, and alerts without anyone filing tickets or
+            hand-writing Terraform.
           </p>
           <p>
-            For each service, the app team maintains one manifest file declaring
-            whether it's a web service, worker, or serverless function and which
-            databases, caches, queues, or secrets it needs. The platform handles
-            provisioning those resources and running the path to production on
-            every push, including tests, security scans, approval gates across
-            dev, staging, and production, and checks that the new deploy is
-            healthy.
+            Making that work across different organizations meant keeping as
+            little as possible inside their CI tools. Nobody wants to debug five
+            hundred lines of generated pipeline YAML, so the platform puts its
+            deployment logic in a single versioned container and treats the CI
+            provider as a dumb launcher that just starts jobs and holds
+            approvals.
           </p>
           <p>
-            A fleet of AI engineering agents are built into the platform. When
-            an alert fires, they inspect the code, build history, logs, and
-            live systems, put together a tested fix, and open a pull request
-            for review. They handle dependency updates, pull request reviews,
-            and multi-repo changes.
+            The other half of the work is building AI agents into the platform
+            without letting them wreck production. When an alert fires, an agent
+            digs through the code, logs, and live cluster state to figure out
+            what broke, locked to read-only so it can't change anything or
+            silence the alert. For broken builds, CVEs, or multi-repo changes,
+            agents run in disposable sandboxes with no cloud credentials and
+            open a draft PR for an engineer to review.
           </p>
           <p class="tech">
             TypeScript, Python, Terraform, Kubernetes, Argo CD, GCP, AWS,
