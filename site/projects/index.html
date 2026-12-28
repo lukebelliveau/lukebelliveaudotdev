@@ -46,29 +46,28 @@
             <span class="meta">2024 – present</span>
           </header>
           <p>
-            I'm turning the kind of internal platform I've built for individual
-            clients into a product companies install straight into their own
-            cloud accounts. An app team drops a small manifest into their repo
-            saying what a service needs, and pushing to main takes care of the
-            infrastructure, deploys, and alerts without anyone filing tickets or
-            hand-writing Terraform.
+            I'm building a developer platform that companies install directly
+            into their own cloud accounts. An app team puts a small manifest in
+            their repo describing what a service needs, and pushing to main
+            handles its cloud resources, deploys, and alerts without anyone
+            touching Terraform or Kubernetes.
           </p>
           <p>
-            Making that work across different organizations meant keeping as
-            little as possible inside their CI tools. Nobody wants to debug five
-            hundred lines of generated pipeline YAML, so the platform puts its
-            deployment logic in a single versioned container and treats the CI
-            provider as a dumb launcher that just starts jobs and holds
-            approvals.
+            Nobody wants to debug five hundred lines of generated pipeline YAML,
+            and every company brings its own CI tool anyway. So the platform
+            keeps almost nothing in CI. Every generated step is a single call
+            into a versioned container that holds the build and deploy logic,
+            leaving the CI provider as a dumb launcher that starts jobs and
+            holds approvals.
           </p>
           <p>
-            The other half of the work is building AI agents into the platform
-            without letting them wreck production. When an alert fires, an agent
-            digs through the code, logs, and live cluster state to figure out
-            what broke, locked to read-only so it can't change anything or
-            silence the alert. For broken builds, CVEs, or multi-repo changes,
-            agents run in disposable sandboxes with no cloud credentials and
-            open a draft PR for an engineer to review.
+            That uniformity is also what makes the platform's AI agents
+            productive. They don't have to guess how any service is built,
+            deployed, or monitored. When an alert fires, an agent traces it
+            through the code, build history, logs, and live cluster so nobody
+            has to piece it together by hand. When a build breaks, a CVE turns
+            up, or a change spans multiple repos, an agent spins up a clean
+            workspace, runs the same checks as CI, and opens a PR.
           </p>
           <p class="tech">
             TypeScript, Python, Terraform, Kubernetes, Argo CD, GCP, AWS,
