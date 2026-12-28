@@ -93,9 +93,9 @@
             infrastructure. Their environment separates clusters, service
             identities, databases, and container registries across different GCP
             projects, running behind an Istio mesh, Gatekeeper policies, and a
-            shared public hostname. We absorbed all of that inside the platform,
-            wiring cross-project identity and routing underneath so app teams
-            kept shipping the same way while everything below them changed.
+            shared public hostname. The platform handled the cross-project
+            identity and routing underneath, so app teams kept shipping the same
+            way while everything below them changed.
           </p>
           <p>
             The platform runs Kotlin backends, a Node.js BFF, and a browser game
@@ -115,27 +115,26 @@
             <span class="meta">2024 – 2025</span>
           </header>
           <p>
-            I led the architecture of a data platform for an autonomous welding
-            robotics company. Their 7-DoF welding arms run laser scanners and
-            computer vision on the factory floor, throwing off huge point clouds
-            and 3D models on every job.
+            Led design and implementation of a data platform for an autonomous
+            welding robotics company. Their 7-DoF welding arms run laser
+            scanners and computer vision on the factory floor, throwing off huge
+            point clouds and 3D models on every job.
           </p>
           <p>
-            When I joined, all of that moved through brittle scraper pipelines.
-            One schema change could break downstream teams, leaving robotics and
-            AI engineers stuck debugging data pipelines. I redesigned it around
-            independently owned data domains with versioned API contracts and
-            route-level access approved by each domain owner.
+            We built the platform around independently owned data domains with
+            versioned API contracts and route-level access approved by each
+            domain owner, letting robotics and AI teams evolve their data
+            without breaking downstream consumers.
           </p>
           <p>
             Factory networks drop, and a dropped connection can't stop a robot
             mid-weld. We put an edge proxy on the floor that speaks the exact
             same API as the cloud platform. Writes go straight to local disk and
             a RabbitMQ buffer, reads hit local cache first, and uploads catch up
-            when bandwidth comes back. That replaced overnight batch jobs with
-            real-time data for AI training and robot operations, cut mean time
-            to find and fix incidents by 80%, and gave them room for 100x the
-            data volume. You can read more in the
+            when bandwidth comes back. The platform moved AI training and robot
+            operations to real-time data, cut mean time to find and fix
+            incidents by 80%, and was built to support a 100x increase in data
+            volume. See more in the
             <a href="https://navalia.io/work/accelerating-path-robotics-ai-driven-growth-with-a-modern-data-platform/">case study</a>.
           </p>
           <p class="tech">
@@ -164,7 +163,7 @@
             I also contributed to
             <a href="https://www.wendys.com/blog/drive-thru-innovation-wendys-freshai">FreshAI</a>,
             their AI drive-thru ordering system, and kicked off a Next.js
-            rewrite of the legacy ordering site using Server Components and
+            rewrite of the existing ordering site using Server Components and
             Zustand.
           </p>
           <p class="tech">
