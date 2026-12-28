@@ -8,7 +8,8 @@
       name="description"
       content="Luke Belliveau's project page. Platform engineering work including data platforms, cloud infrastructure, and enterprise web applications."
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Projects - Luke Belliveau" />
     <meta
@@ -23,50 +24,50 @@
   <body>
     <div class="wrap">
       <header class="site-header">
-        <a class="home" href="/"><img src="/images/avatar.jpg" alt="" width="28" height="28" />luke belliveau</a>
+        <a class="home" href="/"><img src="/images/avatar.jpg" alt="" width="28" height="28" />Luke Belliveau</a>
         <nav aria-label="Main">
           <ul>
-            <li><a href="/projects/" aria-current="page">projects</a></li>
-            <li><a href="/background/">background</a></li>
-            <li><a href="/tools/">tools</a></li>
-            <li><a href="/contact/">contact</a></li>
-            <li><a href="/files/Luke_Belliveau_CV.pdf">cv ↗</a></li>
+            <li><a href="/projects/" aria-current="page">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
           </ul>
         </nav>
       </header>
 
       <main>
-        <h1>selected works</h1>
+        <h1>Projects</h1>
 
         <article class="work">
           <header class="work-head">
             <h2>Agentic Infrastructure Platform</h2>
-            <span class="label">2024-present</span>
+            <span class="meta">2024 – present</span>
           </header>
           <p>
-            Building a developer "platform in a box". A single installation sets
-            up everything application teams need to ship and
-            run services: cloud infrastructure, Kubernetes clusters, CI/CD
-            pipelines, GitOps, logging and alerting, all inside the
-            organization's own cloud accounts.
+            I'm currently building a "platform in a box" that installs into an
+            organization's own cloud accounts and sets up the cloud
+            infrastructure, Kubernetes clusters, CI/CD pipelines, GitOps,
+            logging, and alerting that application teams need to run services in
+            production.
           </p>
           <p>
-            Teams describe each application in one manifest file: whether it is
-            a web service, background worker or serverless function, and which
-            databases, caches, message queues and secrets it needs. The platform
-            provisions those resources and generates the delivery pipeline.
-            Every push is tested, security scanned and deployed through dev,
-            staging and production, with approval gates and verification that
-            the new version is running.
+            For each service, the app team maintains one manifest file declaring
+            whether it's a web service, worker, or serverless function and which
+            databases, caches, queues, or secrets it needs. The platform handles
+            provisioning those resources and running the path to production on
+            every push, including tests, security scans, approval gates across
+            dev, staging, and production, and checks that the new deploy is
+            healthy.
           </p>
           <p>
-            An AI engineering agent is built into the platform. When an alert
-            fires, it investigates across the code, build history, logs and live
-            systems, then prepares and tests a fix and opens a pull request for
-            review. It also patches vulnerable dependencies, reviews pull
-            requests and works on changes that span multiple repositories.
+            There's also an AI engineering agent wired into the platform. When
+            an alert fires, it inspects the code, build history, logs, and live
+            systems, puts together a tested fix, and opens a pull request for
+            review. It handles dependency updates, pull request reviews,
+            and multi-repo changes.
           </p>
-          <p class="label tech">
+          <p class="tech">
             TypeScript, Python, Terraform, Kubernetes, Argo CD, GCP, AWS,
             Buildkite, Harness, Claude
           </p>
@@ -75,41 +76,40 @@
         <article class="work">
           <header class="work-head">
             <h2>Gamification Platform</h2>
-            <span class="label">2025-2026</span>
+            <span class="meta">2025 – 2026</span>
           </header>
           <p>
-            Built the developer platform for a large enterprise's gamification
-            initiative. It began as Platform in a Box, a portable platform that
-            bootstraps with one terraform apply and leaves everything after to
-            pipelines, and was then migrated onto the enterprise's live
-            infrastructure.
+            I built the developer platform behind a large enterprise's
+            gamification product. It started out as a portable platform you
+            could stand up with a single <code>terraform apply</code> and run
+            entirely through pipelines from there. Later, I migrated the whole
+            thing onto the enterprise's shared infrastructure.
           </p>
           <p>
-            App teams declare what they need in a single YAML file, smaller than
-            a boilerplate package.json. The platform provisions all of it, and every push to main runs the full path to production:
-            tests, build, security scans, infrastructure provisioning, deployment
-            and end-to-end tests. Teams ship without filing tickets or waiting
-            on other teams.
+            App teams describe what a service needs in a single YAML file that's
+            smaller than a typical <code>package.json</code>. From there,
+            pushing to main runs tests, builds the image, scans it, provisions
+            infrastructure, deploys, and runs end-to-end tests without teams
+            having to file tickets or wait on another group.
           </p>
           <p>
-            The core challenge was preserving that contract while the
-            infrastructure underneath it was replaced. The original GCP
-            projects, clusters and registry were swapped for the enterprise's
-            shared multi-tenant clusters, Istio mesh, mandatory image registry,
-            policy gates and security scanners. The enterprise keeps clusters,
-            service identities and container images in separate GCP projects;
-            the platform wires each service across those boundaries, so app
-            teams never deal with them. The migration ran with zero downtime on both sides, and apps already on
-            the original platform moved over without manifest changes.
+            Most of the hard work was keeping that developer experience intact
+            while swapping out everything underneath it. We moved off our
+            original GCP projects, clusters, and container registry onto their
+            multi-tenant clusters, Istio service mesh, required registry, policy
+            gates, and security scanners. Because they separate clusters,
+            service identities, and images into different GCP projects, the
+            platform had to wire services across those project boundaries behind
+            the scenes. We did the migration with zero downtime, and existing
+            apps moved over without touching their manifests.
           </p>
           <p>
-            The platform hosts the product's Kotlin backend services, a Node.js
-            BFF and a browser game. The product launched in June 2026, and in
-            its first week the platform served 5.8 million requests at a 99.986%
-            success rate across roughly 97,000 game sessions from nearly 90,000
-            customers.
+            The platform runs Kotlin backend services, a Node.js BFF, and a
+            browser game. When it launched in June 2026, it handled 5.8 million
+            requests at a 99.986% success rate in its first week across about
+            97,000 game sessions and nearly 90,000 customers.
           </p>
-          <p class="label tech">
+          <p class="tech">
             Terraform, GCP, Kubernetes, Istio, Harness, ArgoCD, Helm, Cloud SQL,
             Python, FastAPI
           </p>
@@ -118,38 +118,37 @@
         <article class="work">
           <header class="work-head">
             <h2>Robotics Data Platform</h2>
-            <span class="label">2024-2025</span>
+            <span class="meta">2024 – 2025</span>
           </header>
           <p>
-            Led architecture of a domain-driven data platform for autonomous
-            welding robots. The client's robots use 7-DoF arms with arc-welders
-            and computer vision, generating massive amounts of data from laser
-            scanners that produce point clouds and 3D models.
+            I led the architecture of a data platform for an autonomous welding
+            robotics company. Their robots use 7-DoF arms with arc-welders and
+            computer vision, and the laser scanners generate huge point clouds
+            and 3D models on the factory floor.
           </p>
           <p>
-            As the company grew, data flow had turned into tightly coupled
-            scraper-style pipelines. Any schema change either broke downstream
-            consumers or required cross-team coordination, leaving robotics and
-            AI engineers stuck debugging data pipelines.
+            By the time I joined, data moved around through tightly coupled
+            scraper pipelines. Schema changes routinely broke downstream teams
+            or required heavy coordination, and robotics and AI engineers were
+            spending too much time debugging pipelines instead of their own
+            work.
           </p>
           <p>
-            I designed a domain-owned platform with consumer-specific API
-            contracts instead of one shared API. Consumers authenticate once and
-            get route-level access approved by each domain owner. An edge proxy
-            handles write buffering and read caching on the factory floor,
-            syncing to the cloud when bandwidth allows.
+            I redesigned it around domain ownership with consumer-specific API
+            contracts rather than one shared API. Consumers authenticate once
+            and get route-level access approved by each domain owner. I also
+            built an edge proxy for the factory floor that buffers writes and
+            caches reads locally, then syncs up to the cloud when bandwidth is
+            available.
           </p>
           <p>
-            Data now reaches AI model training and robot operations in real
-            time, replacing overnight batch jobs that shipped it to the cloud.
-            Mean time to discover and resolve incidents dropped by 80%, and the
-            platform is designed for a 100x increase in data volume.
-          </p>
-          <p>
-            Read the
+            That replaced overnight batch jobs with real-time data for both AI
+            training and robot operations, cut mean time to find and fix
+            incidents by 80%, and left them with headroom for a 100x jump in
+            data volume. You can read more in the
             <a href="https://navalia.io/work/accelerating-path-robotics-ai-driven-growth-with-a-modern-data-platform/">case study</a>.
           </p>
-          <p class="label tech">
+          <p class="tech">
             Python, FastAPI, PostgreSQL, RabbitMQ, Terraform, AWS, GitHub Actions
           </p>
         </article>
@@ -157,30 +156,28 @@
         <article class="work">
           <header class="work-head">
             <h2>Wendy's Digital</h2>
-            <span class="label">2023-2024</span>
+            <span class="meta">2023 – 2024</span>
           </header>
           <p>
-            Full stack engineer on Wendy's web ordering platform.
+            I worked as a full stack engineer on Wendy's web ordering platform
+            and acted as the bridge between the web and platform teams while
+            they migrated from AWS to GCP.
           </p>
           <p>
-            Served as liaison between the web development and platform
-            engineering teams during AWS to GCP migration. Implemented a
-            dual-repository sync pattern where the AWS repo remained source of
-            truth for application code while the GCP repo maintained
-            platform-specific configurations. The migration used single-image
-            multi-environment deployments with runtime configuration injection,
-            ArgoCD for GitOps, and template-based Nginx configuration.
+            During the migration, I set up a dual-repository sync so application
+            code stayed in the AWS repo while GCP-specific platform config lived
+            in its own repo. Deployments used a single container image across
+            environments with runtime config injection, ArgoCD for GitOps, and
+            templated Nginx configs.
           </p>
           <p>
-            Contributed to
+            I also contributed to
             <a href="https://www.wendys.com/blog/drive-thru-innovation-wendys-freshai">FreshAI</a>,
-            Wendy's AI drive-thru ordering system built with Google Cloud.
+            Wendy's Google Cloud-based AI drive-thru ordering system, and kicked
+            off a Next.js rewrite of the legacy ordering site with Server
+            Components and Zustand.
           </p>
-          <p>
-            Kickstarted a Next.js rewrite of the legacy ordering application,
-            introducing Server Components and Zustand.
-          </p>
-          <p class="label tech">
+          <p class="tech">
             React, Next.js 14, TypeScript, Redux, Zustand, Docker, Kubernetes,
             ArgoCD, GitLab CI, GCP
           </p>
@@ -192,7 +189,7 @@
         <ul class="small-work">
           <li>
             <h3><a href="https://www.zuut.co">ZUUT</a></h3>
-            <span class="label">2022 · zuut.co</span>
+            <span class="meta">2022 · zuut.co</span>
             <p>
               Full featured computer-aided-design tool for planning &amp;
               executing cannabis grow operations. Features smooth, deep canvas
@@ -202,7 +199,7 @@
           </li>
           <li>
             <h3><a href="https://www.nuwavetech.com/prizm-gateway">Prizm API Gateway</a></h3>
-            <span class="label">2021 · nuwavetech.com</span>
+            <span class="meta">2021 · nuwavetech.com</span>
             <p>
               A comprehensive API Gateway built to run on Nonstop servers. I
               handled the development for all front-end, test automation, and
@@ -214,7 +211,7 @@
           </li>
           <li>
             <h3><a href="https://www.selenium.dev">Selenium.dev</a></h3>
-            <span class="label">2019 · selenium.dev</span>
+            <span class="meta">2019 · selenium.dev</span>
             <p>
               Given a set of mockups, I delivered a speedy static website for
               Selenium, a popular browser automation tool. Built with Jekyll and
@@ -223,7 +220,7 @@
           </li>
           <li>
             <h3><a href="https://play.google.com/store/apps/details?id=com.devilsdicegame.devilsdice&amp;ref=producthunt">Devil's Dice</a></h3>
-            <span class="label">2018 · play.google.com</span>
+            <span class="meta">2018 · play.google.com</span>
             <p>
               I was hired to build this exciting party game in 2018, where users
               place a phone on the table and face various challenges based on the
@@ -236,7 +233,7 @@
           </li>
           <li>
             <h3><a href="https://www.brckhmptn.com">SATURATION</a></h3>
-            <span class="label">2017 · brckhmptn.com</span>
+            <span class="meta">2017 · brckhmptn.com</span>
             <p>
               Official application for world-famous boyband BROCKHAMPTON,
               designed to release music videos and other exclusive goodies before
@@ -250,8 +247,8 @@
 
       <footer class="site-footer">
         <ul>
-          <li><a href="https://github.com/lukebelliveau">github</a></li>
-          <li><a href="https://www.linkedin.com/in/lukebelliveau/">linkedin</a></li>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
           <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
         </ul>
         <span>© 2026 Luke Belliveau</span>
