@@ -47,7 +47,7 @@
           </header>
           <p>
             I'm building a developer platform that companies install directly
-            into their own cloud accounts. An app team puts a small manifest in
+            into their own cloud. An app team puts a small manifest in
             their repo describing what a service needs, and pushing to main
             handles its cloud resources, deploys, and alerts without anyone
             touching Terraform or Kubernetes.
@@ -81,7 +81,7 @@
             <span class="meta">2025 – 2026</span>
           </header>
           <p>
-            I built the developer platform behind a large enterprise's
+            Built the developer platform behind a large enterprise's
             gamification product. It started on our own GCP projects as
             something you could stand up with one <code>terraform apply</code>,
             where each service lived behind a YAML manifest smaller than a
@@ -117,7 +117,7 @@
           <p>
             Led design and implementation of a data platform for an autonomous
             welding robotics company. Their 7-DoF welding arms run laser
-            scanners and computer vision on the factory floor, throwing off huge
+            scanners and computer vision on the factory floor, outputting huge
             point clouds and 3D models on every job.
           </p>
           <p>
@@ -127,14 +127,13 @@
             without breaking downstream consumers.
           </p>
           <p>
-            Factory networks drop, and a dropped connection can't stop a robot
-            mid-weld. We put an edge proxy on the floor that speaks the exact
-            same API as the cloud platform. Writes go straight to local disk and
-            a RabbitMQ buffer, reads hit local cache first, and uploads catch up
-            when bandwidth comes back. The platform moved AI training and robot
-            operations to real-time data, cut mean time to find and fix
-            incidents by 80%, and was built to support a 100x increase in data
-            volume. See more in the
+            We also built an edge proxy for the factory floor that exposes the
+            same API as the cloud platform. It caches reads locally and buffers
+            writes to disk and RabbitMQ, so robots keep running through network
+            drops and sync to the cloud when connectivity returns. The platform
+            moved AI training and robot operations to real-time data, cut mean
+            time to find and fix incidents by 80%, and was built to support a
+            100x increase in data volume. See more in the
             <a href="https://navalia.io/work/accelerating-path-robotics-ai-driven-growth-with-a-modern-data-platform/">case study</a>.
           </p>
           <p class="tech">
