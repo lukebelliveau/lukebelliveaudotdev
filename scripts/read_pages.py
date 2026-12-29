@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate chrome-less /writing/<slug>/read/ copies of published articles.
+"""Generate chrome-less /blog/<slug>/read/ copies of published articles.
 
 The deploy workflow stages site/ to _site/ and writes an extra read/index.html
 next to each article with the site header, footer, and in-article back-nav
 removed, so a post can be shared as a clean link (for example
-https://www.lukebelliveau.dev/writing/valis/read/) without committing duplicate
+https://www.lukebelliveau.dev/blog/valis/read/) without committing duplicate
 HTML to git. scripts/dev-server.py imports render_read_page() to serve the same
 output locally for drafts and published posts.
 """
@@ -239,8 +239,8 @@ class _ReadPageParser(HTMLParser):
 
 
 def render_read_page(html_text: str, *, slug: str) -> str:
-    """Return a chrome-less copy of an article page for /writing/<slug>/read/."""
-    base = f"/writing/{slug}/"
+    """Return a chrome-less copy of an article page for /blog/<slug>/read/."""
+    base = f"/blog/{slug}/"
     parser = _ReadPageParser(html_text, base=base)
     parser.feed(html_text)
     parser.close()
@@ -291,7 +291,7 @@ def render_read_page(html_text: str, *, slug: str) -> str:
                 raise ValueError("unexpected span overlapping </head>")
         line_start = result.rfind("\n", 0, pos) + 1
         indent = result[line_start:pos]
-        link = f'<link rel="canonical" href="{SITE_ORIGIN}/writing/{slug}/" />'
+        link = f'<link rel="canonical" href="{SITE_ORIGIN}/blog/{slug}/" />'
         if indent.strip() == "":
             result = result[:line_start] + f"{indent}  {link}\n" + result[line_start:]
         else:
@@ -301,12 +301,12 @@ def render_read_page(html_text: str, *, slug: str) -> str:
 
 
 def find_articles(src: Path) -> list[tuple[str, Path]]:
-    """Return (slug, index_path) for published article directories under src/writing/."""
-    writing = src / "writing"
-    if not writing.is_dir():
+    """Return (slug, index_path) for published article directories under src/blog/."""
+    blog = src / "blog"
+    if not blog.is_dir():
         return []
     articles: list[tuple[str, Path]] = []
-    for entry in sorted(writing.iterdir()):
+    for entry in sorted(blog.iterdir()):
         if not entry.is_dir() or entry.name == "read":
             continue
         index = entry / "index.html"
@@ -342,14 +342,14 @@ def build_read_pages(src: Path, out: Path) -> int:
     shutil.copytree(src, out)
 
     for slug, page in rendered:
-        dest = out / "writing" / slug / "read" / "index.html"
+        dest = out / "blog" / slug / "read" / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, encoding="utf-8")
     return len(rendered)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Stage site/ and generate /writing/<slug>/read/ pages")
+    parser = argparse.ArgumentParser(description="Stage site/ and generate /blog/<slug>/read/ pages")
     parser.add_argument("--src", default="site", help="source site directory (default: site)")
     parser.add_argument("--out", default="_site", help="output directory (default: _site)")
     args = parser.parse_args()

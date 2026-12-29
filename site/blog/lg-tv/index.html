@@ -132,19 +132,18 @@
           </header>
 
           <p>
-            GPT-6.1-Sol rooted my LG C4 OLED in an afternoon. Now my TV has no
-            ads or ACR telemetry, and the ad-infested stock webOS launcher has
-            been replaced with a single-file HTML home screen custom-built the
-            way I wanted it. It's been a very long time since I've felt like I
-            own my TV.
+            I had GPT-6.1-Sol root my LG C4 TV. Now my TV has no ads or ACR
+            telemetry, and the bloated stock webOS launcher has been replaced
+            with a single-file HTML home screen custom-built the way I wanted
+            it. Finally, I own my TV.
           </p>
 
           <div class="tv-compare">
             <figure>
               <picture>
-                <source srcset="/writing/lg-tv/before.webp" type="image/webp" />
+                <source srcset="/blog/lg-tv/before.webp" type="image/webp" />
                 <img
-                  src="/writing/lg-tv/before.jpg"
+                  src="/blog/lg-tv/before.jpg"
                   alt="Stock LG webOS Home screen on the LG C4 OLED dominated by a Start a new experience with webOS banner, colored LG Movies &amp; TV, Sports, Gaming, and LG Gallery+ promo cards, a cramped app row, and Device Functions cards at the bottom"
                   width="1600"
                   height="906"
@@ -155,15 +154,15 @@
               <figcaption>
                 <strong>Before:</strong> stock webOS Home. Can you see the
                 tiny strip where the actual apps live, tucked in between all
-                of the ads?
+                of the bloat?
               </figcaption>
             </figure>
 
             <figure>
               <picture>
-                <source srcset="/writing/lg-tv/after.webp" type="image/webp" />
+                <source srcset="/blog/lg-tv/after.webp" type="image/webp" />
                 <img
-                  src="/writing/lg-tv/after.jpg"
+                  src="/blog/lg-tv/after.jpg"
                   alt="Custom Grid Home launcher running on the same LG C4 OLED showing twelve captionless app icons in a 4-by-3 grid on the left, clock and date at top right, stacked HDMI input tiles for Switch2, PlayStation 5, LG Sound Bar, and HDMI 4, and Edit apps and Dark mode controls at bottom right"
                   width="1600"
                   height="1199"
@@ -211,44 +210,44 @@
           <h2>Why?</h2>
           <ul class="benefits">
             <li>
-              <strong>No ads or ACR spyware.</strong> "LG Live Plus",
-              viewing-data agreements, ad hosts, and telemetry daemons are
-              off, while deliberate YouTube voice search still works without
-              hands-free listening.
+              <strong>No ads or ACR spyware.</strong> No more "LG Live Plus"
+              (spyware), viewing-data agreements, ad hosts, or telemetry
+              daemons.
             </li>
             <li>
-              <strong>A custom Plex app that doesn't freeze.</strong> Stock LG
-              Plex (<code>cdp-30</code>) kept stalling on HLS audio
-              transcodes, which meant certain files (like my entire Sopranos
-              library) would freeze all the time. Switching to
+              <strong>A custom Plex app that doesn't freeze.</strong> The
+              stock Plex app stalled on HLS audio transcodes, which meant
+              certain files (like my Sopranos library!) would freeze all the
+              time. Switching to
               <a href="https://github.com/plyn-tv/plyn">Płyń</a> fixed it
-              completely, and it's SO much faster than the Plex app on the LG
-              app store.
+              completely, and it's SO much snappier to use than the stock Plex
+              app from the LG app store.
             </li>
             <li>
               <strong>A fast, quiet home screen.</strong> Scrolling and
               clicking around is so fast now. I actually sat on the couch and
-              clicked around for a few minutes after doing this just because I
-              couldn't believe how slow it was beforehand. Magic Remote works
-              perfectly for clicking, scrolling, Wii-style pointing, etc
+              clicked around for a few minutes after installing the new
+              launcher just because I couldn't believe how slow it was
+              beforehand. Magic Remote works perfectly for clicking,
+              scrolling, Wii-style pointing, etc.
             </li>
             <li>
               <strong>Settings button opens the Settings menu.</strong> LGTV
               has a ridiculous "Game Dashboard" feature where if you're
               running a game console and you press the settings button it will
               bring up a useless "Game Settings" menu that you have to click
-              through in order to get to the real settings menu. Disabling
-              <code>other.enableQuickGame</code> stopped this crap.
+              through in order to get to the real normal settings menu. Now I
+              never have to see the Game Dashboard ever again.
             </li>
             <li>
-              <strong>Standby at 10 minutes instead of a screensaver.</strong>
+              <strong>Control over power and screensaver settings.</strong>
               Skips the LG logo power-on animation and previously unskippable
               screensaver.
             </li>
             <li>
               <strong>SSH into the TV.</strong> Useful for debugging media
               playback, tweaking the launcher, or sending the TV back to Home
-              when the remote disappears into the couch.
+              when I can't find the remote.
             </li>
           </ul>
 

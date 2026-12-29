@@ -2,7 +2,7 @@
 """Local preview server for lukebelliveaudotdev with drafts/site/ overlay.
 
 Serves files from drafts/site/ first and falls back to site/, so unpublished
-articles can be previewed at real root URLs (for example /writing/valis/) using
+articles can be previewed at real root URLs (for example /blog/valis/) using
 the live site/style.css and site/images/ without placing anything inside site/,
 which GitHub Pages publishes directly.
 
@@ -43,7 +43,7 @@ SITE_DIR = ROOT / "site"
 DRAFT_SITE_DIR = ROOT / "drafts" / "site"
 
 NAV_ANCHOR_RE = re.compile(r'(<nav\s+aria-label="Main">\s*<ul>)', flags=re.I)
-READ_ROUTE_RE = re.compile(r"^/writing/([A-Za-z0-9._-]+)/read/?$")
+READ_ROUTE_RE = re.compile(r"^/blog/([A-Za-z0-9._-]+)/read/?$")
 MAX_BODY_BYTES = 2 * 1024 * 1024
 EDITOR_ASSETS = {
     "/__draft_edit/editor.js": (SCRIPTS_DIR / "draft-editor.js", "application/javascript; charset=utf-8"),
@@ -89,12 +89,12 @@ def resolve_draft_html(url_path: str) -> Path | None:
 
 
 def inject_draft_nav(body: bytes) -> bytes:
-    """Inject a local-only Writing link into site/*.html responses in memory."""
+    """Inject a local-only Blog link into site/*.html responses in memory."""
     text = body.decode("utf-8", errors="replace")
-    if 'href="/writing/"' in text:
+    if 'href="/blog/"' in text:
         return body
     updated, count = NAV_ANCHOR_RE.subn(
-        r'\1\n            <li><a href="/writing/">Writing (draft)</a></li>',
+        r'\1\n            <li><a href="/blog/">Blog (draft)</a></li>',
         text,
         count=1,
     )
@@ -323,7 +323,7 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def _serve_read_page(self, slug: str, parsed: SplitResult, head_only: bool) -> None:
-        parent_path, is_draft = resolve_path(f"/writing/{slug}/")
+        parent_path, is_draft = resolve_path(f"/blog/{slug}/")
         if (
             parent_path is None
             or parent_path.name != "index.html"
@@ -340,7 +340,7 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
             self._send_not_found(head_only)
             return
         if not parsed.path.endswith("/"):
-            target = f"/writing/{slug}/read/" + (f"?{parsed.query}" if parsed.query else "")
+            target = f"/blog/{slug}/read/" + (f"?{parsed.query}" if parsed.query else "")
             self.send_response(301)
             self.send_header("Location", target)
             self.end_headers()
@@ -377,7 +377,7 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
                 self._serve_read_page(slug, parsed, head_only)
                 return
 
-        # Redirect bare directory paths without trailing slash (e.g. /writing/valis -> /writing/valis/)
+        # Redirect bare directory paths without trailing slash (e.g. /blog/valis -> /blog/valis/)
         if not raw_path.endswith("/") and "." not in posixpath.basename(raw_path):
             rel = posixpath.normpath(unquote(raw_path)).lstrip("/")
             for base in (DRAFT_SITE_DIR, SITE_DIR):
@@ -441,7 +441,7 @@ def main() -> None:
 
     server = http.server.ThreadingHTTPServer((args.host, args.port), PreviewHandler)
     print(f"Previewing site/ + drafts/site/ on http://{args.host}:{args.port}/", flush=True)
-    print(f"VALIS draft: http://{args.host}:{args.port}/writing/valis/", flush=True)
+    print(f"VALIS draft: http://{args.host}:{args.port}/blog/valis/", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

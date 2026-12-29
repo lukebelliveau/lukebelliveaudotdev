@@ -13,7 +13,7 @@ Then open http://127.0.0.1:3001/. Links and assets use root paths, so open the
 site through a server rather than as files.
 
 To preview drafts under `drafts/site/` at their real URLs (with the inline
-draft editor and `/writing/<slug>/read/` pages), use the preview server
+draft editor and `/blog/<slug>/read/` pages), use the preview server
 instead:
 
     python3 scripts/dev-server.py
@@ -30,8 +30,8 @@ It serves the same read pages in memory, including for drafts.
 - The header and footer are repeated in each page. Change them everywhere when
   editing navigation.
 - `scripts/read_pages.py` generates a chrome-less copy of every article at
-  `/writing/<slug>/read/` (no site header, footer, or in-article back-nav) so
-  a post can be shared as just the writing. The copies are generated at deploy
+  `/blog/<slug>/read/` (no site header, footer, or in-article back-nav) so
+  a post can be shared as just the text. The copies are generated at deploy
   time and never committed.
 
 ## CV
@@ -56,7 +56,7 @@ and print margins; browser headers and footers are disabled by the command.
 
 Pushing to main runs `.github/workflows/pages.yml`, which runs
 `python3 scripts/read_pages.py --src site --out _site` to stage `site/` to
-`_site/` and write the `/writing/<slug>/read/` pages, then uploads `_site/` to
+`_site/` and write the `/blog/<slug>/read/` pages, then uploads `_site/` to
 GitHub Pages. The custom domain is set in the repository's Pages settings.
 
 To inspect the exact deploy artifact locally:
