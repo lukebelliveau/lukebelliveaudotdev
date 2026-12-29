@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .ink { fill: #111111; }
+    .accent { fill: #ff5c00; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #f3f3f3; }
+      .accent { fill: #ff6a00; }
+    }
+  </style>
+  <defs>
+    <mask id="cut">
+      <rect width="32" height="32" fill="#ffffff" />
+      <polygon points="13.52,0.08 24.77,20.15 12.2,20.18 9.85,24.38 31.9,24.38 18.42,0.08" fill="#000000" />
+      <polygon points="16.05,13.3 19.75,20.1 12.23,20.1" fill="#000000" />
+    </mask>
+  </defs>
+  <g mask="url(#cut)">
+    <polygon class="ink" points="13.42,0.02 0,24.42 2.45,28.87 29.65,29 31.98,24.38 18.53,0.15" />
+    <polygon class="accent" points="13.43,0.12 0.07,24.43 2.48,28.77 13.58,8.67 19.82,20.07 24.65,20.08" />
+  </g>
+</svg>
