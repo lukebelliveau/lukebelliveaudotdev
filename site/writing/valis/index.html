@@ -185,6 +185,75 @@
         }
       }
 
+      .toc {
+        margin: 1.75rem 0 2.25rem;
+        padding: 1rem 0 1.05rem;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .toc-title {
+        margin: 0 0 0.65rem;
+        font: 400 12.5px/1.4 var(--code);
+        color: var(--faint);
+      }
+
+      .toc ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: toc;
+        font: 400 14.5px/1.55 var(--sans);
+      }
+
+      .toc > ol > li {
+        counter-increment: toc;
+        margin: 0.28rem 0;
+      }
+
+      .toc > ol > li::before {
+        content: counter(toc) ".";
+        display: inline-block;
+        width: 1.5rem;
+        font: 400 12px/1 var(--code);
+        color: var(--faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .toc ul {
+        margin: 0.18rem 0 0.35rem 1.5rem;
+        padding: 0 0 0 0.85rem;
+        list-style: none;
+        border-left: 1px solid var(--hairline);
+        font: 400 13.5px/1.5 var(--sans);
+      }
+
+      .toc ul li {
+        margin: 0.16rem 0;
+      }
+
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .toc ul a {
+        color: var(--muted);
+      }
+
+      .toc a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 0.2em;
+        text-decoration-color: var(--orange);
+      }
+
+      h2[id],
+      h3[id] {
+        scroll-margin-top: 1.5rem;
+      }
+
       .article-nav {
         display: flex;
         justify-content: space-between;
@@ -237,7 +306,7 @@
               After setting up a proper inference server, I sought to replace
               my ChatGPT/Codex subscription with a local version.
             </p>
-            <p class="meta">2026-12-28 · local ai · systems</p>
+            <p class="meta">2026-12-28</p>
           </header>
 
           <p>
@@ -270,12 +339,39 @@
             Yes, thank you for asking. Here's how it works.
           </p>
 
-          <h2>The spine: one monolith, one harness, one CLI layer</h2>
-          <p>
-            The VALIS daemon, written in TypeScript for arbitrary reasons,
-            owns SQLite, SSE streaming, attachments, widgets, APNs push,
-            WebAuthn, and Pi SDK sessions.
-          </p>
+          <nav class="toc" aria-label="Table of contents">
+            <p class="toc-title">contents</p>
+            <ol>
+              <li><a href="#core">One daemon monolith, one harness, one CLI layer</a></li>
+              <li><a href="#channels-roles-models">Channels, roles, and models</a></li>
+              <li><a href="#apps">The apps</a></li>
+              <li>
+                <a href="#widgets">VALIS Widgets: micro-apps and Home Screen widgets</a>
+                <ul>
+                  <li><a href="#widget-shell">The sandboxed web shell</a></li>
+                  <li><a href="#widget-language">The declarative widget language (<code>widget.json</code>)</a></li>
+                  <li><a href="#widget-state">Two state APIs so Home Screen taps don't conflict</a></li>
+                  <li><a href="#widget-editing">Editing and error capture</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="#imessage">The iMessage assistant channel</a>
+                <ul>
+                  <li><a href="#wake-preemption">Preempting a wake turn without corrupting the thread</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="#security">Permissions and sandboxing</a>
+                <ul>
+                  <li><a href="#seatbelt">Kernel-confined host inspection and Python</a></li>
+                  <li><a href="#public-web">Public web access</a></li>
+                </ul>
+              </li>
+              <li><a href="#day-to-day">Running it day to day</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="core">One daemon monolith, one harness, one CLI layer</h2>
           <p>
             The concern with home-rolling a system like this is the high
             likelihood it turns into a fragmented clusterfuck as it grows,
@@ -285,6 +381,14 @@
             stable into the future:
           </p>
           <ul>
+            <li>
+              <strong>One daemon monolith.</strong> One TypeScript process
+              owns all server state (chats, streaming, widgets, auth, push,
+              and background tasks) in a single SQLite file. When an agent
+              adds a new feature, it plugs into the same database, SSE stream,
+              and test suite instead of spinning up another service, port, and
+              RPC layer to drift out of sync.
+            </li>
             <li>
               <strong>One runtime harness everywhere. </strong>Terminal coding
               sessions (<code>pi</code> via Rex) and every chat, iMessage, and
@@ -478,7 +582,7 @@
             compaction natively.
           </p>
 
-          <h2>Channels, roles, and models</h2>
+          <h2 id="channels-roles-models">Channels, roles, and models</h2>
           <p>
             The daemon splits access along two lines:
             <strong>channels</strong> and <strong>roles</strong>.
@@ -667,7 +771,7 @@
             </li>
           </ul>
 
-          <h2>The apps</h2>
+          <h2 id="apps">The apps</h2>
           <p>
             For the native iOS and macOS SwiftUI app, I went with a plain text
             layout: SF&nbsp;Pro for my prompts, New&nbsp;York serif for model
@@ -719,7 +823,7 @@
             HTTPS behind Cloudflare Access and passkeys.
           </p>
 
-          <h2>VALIS Widgets: micro-apps and Home Screen widgets</h2>
+          <h2 id="widgets">VALIS Widgets: micro-apps and Home Screen widgets</h2>
           <p>
             The part I've been having the most fun with is <strong>VALIS
             Widgets</strong>: small stateful web apps that run inside the
@@ -836,7 +940,7 @@
             </figcaption>
           </figure>
 
-          <h3>The sandboxed web shell</h3>
+          <h3 id="widget-shell">The sandboxed web shell</h3>
           <p>
             A widget bundle is a small folder — <code>app.json</code> plus an
             optional <code>index.html</code>, an optional
@@ -861,7 +965,7 @@
             tuner works).
           </p>
 
-          <h3>The declarative widget language (<code>widget.json</code>)</h3>
+          <h3 id="widget-language">The declarative widget language (<code>widget.json</code>)</h3>
           <p>
             On iOS, you can't download and run new code inside a Home Screen
             widget. iOS code-signing blocks shipping Swift code at runtime,
@@ -990,7 +1094,7 @@
   }
 }</code></pre>
 
-          <h3>Two state APIs so Home Screen taps don't conflict</h3>
+          <h3 id="widget-state">Two state APIs so Home Screen taps don't conflict</h3>
           <p>
             Full micro-apps inside VALIS often edit a whole JSON document at
             once (a settings panel, a practice log, etc.). For that,
@@ -1023,7 +1127,7 @@
             tapping row&nbsp;2 on a stale screen can't toggle the wrong item.
           </p>
 
-          <h3>Editing and error capture</h3>
+          <h3 id="widget-editing">Editing and error capture</h3>
           <p>
             To iterate on a widget directly from the phone, every widget screen
             has a Chat button that opens a thread pointed at that widget, and
@@ -1035,7 +1139,7 @@
             hot-reloads the WebView.
           </p>
 
-          <h2>The iMessage assistant channel</h2>
+          <h2 id="imessage">The iMessage assistant channel</h2>
           <p>
             iMessage is my single-threaded assistant surface — the lowest-friction
             way to text VALIS a quick question, check email or banking, queue
@@ -1181,7 +1285,7 @@
             </figcaption>
           </figure>
 
-          <h3>Preempting a wake turn without corrupting the thread</h3>
+          <h3 id="wake-preemption">Preempting a wake turn without corrupting the thread</h3>
           <p>
             Because proactive alerts and my own texts share the same
             <code>imessage-luke</code> thread, two turns can collide. Suppose a
@@ -1296,7 +1400,7 @@
             the finished task in one reply.
           </p>
 
-          <h2>Permissions and sandboxing</h2>
+          <h2 id="security">Permissions and sandboxing</h2>
           <p>
             The goal with security here is pushing as much safety as possible
             into <strong>structural boundaries</strong> — read-only CLIs,
@@ -1386,7 +1490,7 @@
             </figcaption>
           </figure>
 
-          <h3>Kernel-confined host inspection and Python</h3>
+          <h3 id="seatbelt">Kernel-confined host inspection and Python</h3>
           <p>
             To let chat agents inspect logs and files on the Studio without
             giving them a full shell, I wrote a <code>look</code> CLI. Trying
@@ -1426,7 +1530,7 @@
             into the chat.
           </p>
 
-          <h3>Public web access</h3>
+          <h3 id="public-web">Public web access</h3>
           <p>
             Normally everything stays inside Tailscale with zero open ports.
             For reaching the web app from a browser outside Tailscale, traffic
@@ -1441,7 +1545,7 @@
             iMessage alert.
           </p>
 
-          <h2>Running it day to day</h2>
+          <h2 id="day-to-day">Running it day to day</h2>
           <p>
             Keeping a personal AI server alive across a Studio, laptop, and
             phone mostly comes down to three scripts:
