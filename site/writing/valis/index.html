@@ -374,11 +374,11 @@
           <h2 id="core">One daemon monolith, one harness, one CLI layer</h2>
           <p>
             The concern with home-rolling a system like this is the high
-            likelihood it turns into a fragmented clusterfuck as it grows,
-            especially because I know AI will be writing 100% of the code
-            based on prompts I barked out from my cell phone. A few decisions
-            I tried to cement early that will hopefully keep this system
-            stable into the future:
+            likelihood it turns into a paradoxically fragmented-spaghetti mess
+            as it grows, especially because I guarantee 100% of the code will
+            be AI-generated and based on prompts I barked out through my cell
+            phone. Here's a few architectural decisions that I'm hoping will
+            keep this system stable:
           </p>
           <ul>
             <li>
@@ -387,20 +387,21 @@
               and background tasks) in a single SQLite file. When an agent
               adds a new feature, it plugs into the same database, SSE stream,
               and test suite instead of spinning up another service, port, and
-              RPC layer to drift out of sync.
+              RPC layer to drift out of sync. No colony of microservices, at
+              least not for now.
             </li>
             <li>
-              <strong>One runtime harness everywhere. </strong>Terminal coding
-              sessions (<code>pi</code> via Rex) and every chat, iMessage, and
-              guest turn inside the daemon run on Pi agent
-              (<code>@earendil-works/pi-coding-agent</code>). Daemon roles
-              boot with built-in coding tools disabled and an isolated
-              <code>agentDir</code> so coding config never leaks into chat.
+              <strong>One runtime harness everywhere.</strong> Everything runs
+              on Pi (<code>@earendil-works/pi-coding-agent</code>) — both my
+              terminal coding sessions and every chat or iMessage turn inside
+              the daemon. Daemon roles boot with built-in coding tools disabled
+              and an isolated <code>agentDir</code> so extraneous coding config
+              doesn't leak into chat sessions.
             </li>
             <li>
               <strong>Stdlib CLIs as the capability boundary.</strong> Instead
-              of talking to Fastmail, Plex, Obsidian, banking, etc directly, the
-              daemon shells out to zero-dependency Python CLIs in
+              of talking to Fastmail, Plex, Obsidian, banking, etc directly,
+              the daemon shells out to zero-dependency Python CLIs stored in
               <code>~/.local/bin/</code>. That means the coding agents, chat
               apps, iMessage assistant, and other channels all hit the exact
               same tested tools and safety boundaries.
