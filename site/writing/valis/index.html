@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
+    <title>VALIS: my home-rolled agent system - Luke Belliveau</title>
+    <meta
+      name="description"
+      content="Inside VALIS: a personal local-AI system on a Mac Studio spanning native iOS and macOS apps, a zero-build Web SPA, proactive iMessage, agent-authored Home Screen widgets, and macOS Seatbelt sandboxes."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" />
+    <style id="site-css">:root{color-scheme:light dark;--bg:#ffffff;--surface:#f7f7f7;--hairline:#e5e5e5;--text:#111111;--muted:#555555;--faint:#767676;--orange:#ff5c00;--orange-ink:#e05000;--serif:"Charter","Iowan Old Style",ui-serif,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--col:40rem;--wide:54rem}@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#161616;--hairline:#262626;--text:#f3f3f3;--muted:#a0a0a0;--faint:#737373;--orange:#ff6a00;--orange-ink:#ff7a1a}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}::selection{background:var(--orange);color:#ffffff}body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.68 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.wrap{max-width:var(--col);margin:0 auto;padding:0 1.25rem}a{color:var(--text);text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:0.22em;text-decoration-color:var(--orange);transition:color 0.12s ease}a:hover{color:var(--orange-ink)}.label{color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5}.meta{color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 2rem;padding:2.25rem 0 1.2rem;border-bottom:1px solid var(--hairline);font-family:var(--sans);font-size:14px}.home{display:inline-flex;align-items:center;gap:0.6rem;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.01em;text-decoration:none}.home picture{display:block;flex:none}.home img{width:32px;height:32px;border-radius:50%;display:block}.home:hover{color:var(--text)}.site-header ul,.site-footer ul{display:flex;flex-wrap:wrap;gap:0.25rem 1.3rem;margin:0;padding:0;list-style:none}.site-header nav a,.site-footer a{color:var(--muted);text-decoration:none;padding-bottom:2px}.site-header nav a:hover,.site-footer a:hover{color:var(--orange-ink)}.site-header nav a[aria-current="page"]{color:var(--text);font-weight:500;border-bottom:2px solid var(--orange)}main{padding:3.5rem 0 3.75rem}.site-footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem 1.5rem;padding:1.75rem 0 3.25rem;border-top:1px solid var(--hairline);color:var(--faint);font-family:var(--sans);font-size:13.5px}h1,h2,h3,h4{color:var(--text);font-family:var(--serif);line-height:1.25}h1{margin:0 0 1.15rem;font-size:2.05rem;font-weight:400;letter-spacing:-0.015em}h2{margin:3.25rem 0 1rem;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}h3{margin:2rem 0 0.45rem;font-size:1.05rem;font-weight:600}h4{margin:1.75rem 0 0.45rem;font-size:1rem;font-weight:600}p,ul,ol,pre,blockquote,figure{margin:0 0 1.1rem}strong{color:var(--text);font-weight:600}hr{margin:3rem 0;border:0;border-top:1px solid var(--hairline)}img{max-width:100%;height:auto}ul.inline{display:flex;flex-wrap:wrap;gap:0.25rem 1.35rem;padding:0;list-style:none;font-family:var(--sans);font-size:14px}ul.links{margin-bottom:2rem}ul.links a{color:var(--text);text-decoration:none;border-bottom:1.5px solid var(--orange);padding-bottom:1px}ul.links a:hover{color:var(--orange-ink)}.history{margin:0 0 1.25rem;padding:0;list-style:none;font-family:var(--sans)}.history li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.1rem 1.25rem;padding:0.55rem 0;border-bottom:1px solid var(--hairline);line-height:1.4}.history li:first-child{padding-top:0}.history li:last-child{border-bottom:0}.history .role{color:var(--text);font-size:15px;font-weight:500}.history .org{grid-column:1;color:var(--muted);font-size:14px}.history .meta{grid-column:2;grid-row:1}blockquote{margin-left:0;padding-left:1.1rem;border-left:2px solid var(--hairline)}.quote{margin:0 0 2rem}.quote:last-of-type{margin-bottom:0}.quote blockquote{margin-bottom:0.45rem;font-size:17px;line-height:1.65}.quote blockquote p{margin:0}.quote figcaption{padding-left:1.1rem;font-family:var(--sans);font-size:13.5px;color:var(--muted)}.quote figcaption::before{content:"— "}.work{margin:0 0 2.75rem;padding-bottom:2.5rem;border-bottom:1px solid var(--hairline)}.work:last-of-type{border-bottom:0;padding-bottom:0}h1 + .work{margin-top:2.25rem}.work-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1rem;margin-bottom:0.65rem}.work-head h2{margin:0}.work .tech{margin:1rem 0 0;color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55}.small-work{margin:0;padding:0;list-style:none}.small-work li{margin-bottom:1.75rem}.small-work li:last-child{margin-bottom:0}.small-work h3{display:inline;margin:0}.small-work .meta{margin-left:0.6rem}.small-work p{margin:0.35rem 0 0;color:var(--muted);font-size:17px}.portrait{float:right;width:38%;max-width:14rem;margin:0.35rem 0 1.25rem 1.75rem}.portrait img,.photo img{display:block;border-radius:4px;border:1px solid var(--hairline)}.photo figcaption{margin-top:0.55rem}@media (max-width:34rem){.portrait{float:none;width:65%;margin:0 0 1.5rem}}.post-list{margin:0;padding:0;list-style:none}.post-list li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.15rem 1.5rem;padding:0.72rem 0;border-bottom:1px solid var(--hairline)}.post-list li:first-child{padding-top:0}.post-list li:last-child{border-bottom:0}.post-list .post-title{font-size:1.05rem;font-weight:500;text-decoration:none;color:var(--text)}.post-list .post-title:hover{color:var(--orange-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:0.2em;text-decoration-color:var(--orange)}.post-list .post-dek{grid-column:1 / -1;font-size:15.5px;line-height:1.55;color:var(--muted);margin:0.15rem 0 0.1rem}.subtitle{margin:-0.5rem 0 1.25rem;color:var(--muted);font-size:1.08rem;line-height:1.5}.article-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--hairline)}.article-header h1{font-size:2.15rem;line-height:1.18;margin-bottom:0.65rem}.article-header .subtitle{margin:0 0 0.9rem}.note{color:var(--muted);font-size:15px;font-style:italic}code{padding:0.08em 0.3em;border-radius:3px;background:var(--surface);font-family:var(--code);font-size:0.8em}pre{overflow-x:auto;padding:1rem;border-radius:4px;border:1px solid var(--hairline);background:var(--surface);font-family:var(--code);font-size:13.5px;line-height:1.55}pre code{padding:0;background:none;font-size:inherit}.breakout{margin:1.75rem 0}@media (min-width:60rem){.breakout{width:var(--wide);margin-left:calc((var(--col) - var(--wide)) / 2 - 1.25rem);max-width:calc(100vw - 3rem)}}.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.25rem 1.25rem 0.9rem}.plate svg{display:block;width:100%;height:auto}.plate figcaption{margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--hairline);font:400 13px/1.5 var(--sans);color:var(--muted)}.note-ref{font-family:var(--code);font-size:0.7em;vertical-align:super;line-height:0;color:var(--orange-ink);font-weight:600;margin-left:1px}.sidenote{display:block;margin:0.75rem 0 1.25rem;padding-left:0.85rem;border-left:2px solid var(--orange);font:400 13.5px/1.55 var(--sans);color:var(--muted)}.sidenote .sn-num{font-family:var(--code);font-size:11.5px;color:var(--orange-ink);font-weight:600;margin-right:0.35rem}@media (min-width:74rem){.article-page{max-width:58rem}.article-page .site-header,.article-page .site-footer,.article-page main{max-width:var(--col)}.article-page .breakout{width:55.5rem;margin-left:0}.sidenote{float:right;clear:right;width:14.5rem;margin:0.2rem -17.5rem 1rem 0;padding-left:0;border-left:0;font-size:13px;line-height:1.5}}.email{margin:1.75rem 0;font-size:1.35rem}.not-found h1{font-family:var(--code);font-size:1.5rem;font-weight:500}@media (max-width:36rem){body{font-size:17px}h1,.article-header h1{font-size:1.75rem}.post-list li{grid-template-columns:1fr}}</style>
+    <style>
+      code {
+        overflow-wrap: anywhere;
+      }
+
+      .breakout,
+      h2 {
+        clear: right;
+      }
+
+      .matrix-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .matrix {
+        width: 100%;
+        border-collapse: collapse;
+        font: 400 13.5px/1.45 var(--sans);
+      }
+
+      .matrix th,
+      .matrix td {
+        padding: 0.52rem 0.65rem;
+        border-bottom: 1px solid var(--hairline);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .matrix thead th {
+        font-family: var(--code);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        border-bottom-width: 1.5px;
+        white-space: nowrap;
+      }
+
+      .matrix thead th:not(:first-child) {
+        text-align: center;
+      }
+
+      .matrix tbody tr:last-child th,
+      .matrix tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .matrix tbody th {
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .matrix td {
+        color: var(--muted);
+        text-align: center;
+        font-family: var(--code);
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+
+      .matrix .g-rw {
+        color: var(--orange-ink);
+        font-weight: 600;
+      }
+
+      .matrix .g-ro {
+        color: var(--text);
+      }
+
+      .matrix .g-no {
+        color: var(--faint);
+      }
+
+      .matrix-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 1.25rem;
+        margin-top: 0.7rem;
+        font: 400 12px/1.4 var(--code);
+        color: var(--faint);
+      }
+
+      .spec-list {
+        margin: 1.35rem 0 1.6rem;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: 11.5rem 1fr;
+        gap: 0.25rem 1.25rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--hairline);
+        align-items: baseline;
+      }
+
+      .spec-row:last-child {
+        border-bottom: 0;
+      }
+
+      .spec-row dt {
+        font: 600 13.5px/1.45 var(--code);
+        color: var(--text);
+      }
+
+      .spec-row dd {
+        margin: 0;
+        font: 400 14.5px/1.55 var(--sans);
+        color: var(--muted);
+      }
+
+      .phone-shot {
+        margin: 1.75rem auto;
+        max-width: 19.5rem;
+      }
+
+      .phone-shot picture,
+      .phone-shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .phone-shot img {
+        border-radius: 18px;
+        border: 1px solid var(--hairline);
+      }
+
+      .phone-shot figcaption {
+        margin-top: 0.65rem;
+        font: 400 13px/1.5 var(--sans);
+        color: var(--muted);
+      }
+
+      .phone-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin: 1.75rem 0;
+      }
+
+      .phone-pair figure {
+        margin: 0;
+      }
+
+      .phone-pair picture,
+      .phone-pair img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .phone-pair img {
+        border-radius: 18px;
+        border: 1px solid var(--hairline);
+      }
+
+      .phone-pair figcaption {
+        margin-top: 0.65rem;
+        font: 400 13px/1.5 var(--sans);
+        color: var(--muted);
+      }
+
+      @media (max-width: 36rem) {
+        .phone-pair {
+          gap: 0.75rem;
+        }
+      }
+
+      .article-nav {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 3.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .article-nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .article-nav a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--orange);
+      }
+
+      @media (max-width: 42rem) {
+        .spec-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap article-page">
+      <header class="site-header">
+        <a class="home" href="/"><picture><source srcset="/images/avatar.webp" type="image/webp" /><img src="/images/avatar.jpg" alt="" width="32" height="32" decoding="async" /></picture>Luke Belliveau</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <article>
+
+          <header class="article-header">
+            <h1>VALIS: my home-rolled agent system</h1>
+            <p class="subtitle">
+              After setting up a proper inference server, I sought to replace
+              my ChatGPT/Codex subscription with a local version.
+            </p>
+            <p class="meta">2026-12-28 · local ai · systems</p>
+          </header>
+
+          <p>
+            With Deepseek running from my closet, I wanted to see how far I
+            could push it as my daily driver. I had two main surfaces where
+            I'd use my ChatGPT subscription: the Codex TUI for coding agents,
+            and the ChatGPT iOS/web applications for one-off chats and some
+            research tasks. I'd need to replace both, plus I wanted to
+            experiment with an "assistant" type surface like Dot, Grokbot,
+            etc. Basically I prefer the terminal for coding work, plus some
+            sort of chat application for many-threaded chats and a
+            single-threaded assistant channel.
+          </p>
+          <p>
+            <strong>VALIS</strong><sup class="note-ref">1</sup> is the name
+            I've given to my home-rolled agent system. It's plugged into my Pi
+            coding agent, and serves a native SwiftUI app on iPhone and Mac, a
+            web app, proactive iMessage assistant(s), and a personal micro-app
+            runtime a-la "Claude Artifacts", all backed by local models
+            running on one box at home.
+          </p>
+          <aside class="sidenote">
+            <span class="sn-num">1</span>
+            Named after Philip K. Dick's <em>VALIS</em> (Vast Active Living
+            Intelligence System), a book I promise to read eventually but
+            haven't opened yet.
+          </aside>
+          <p>
+            "So you vibecoded your own stripped-down version of Hermes Agent?"
+            Yes, thank you for asking. Here's how it works.
+          </p>
+
+          <h2>The spine: one monolith, one harness, one CLI layer</h2>
+          <p>
+            The VALIS daemon, written in TypeScript for arbitrary reasons,
+            owns SQLite, SSE streaming, attachments, widgets, APNs push,
+            WebAuthn, and Pi SDK sessions.
+          </p>
+          <p>
+            The concern with home-rolling a system like this is the high
+            likelihood it turns into a fragmented clusterfuck as it grows,
+            especially because I know AI will be writing 100% of the code
+            based on prompts I barked out from my cell phone. A few decisions
+            I tried to cement early that will hopefully keep this system
+            stable into the future:
+          </p>
+          <ul>
+            <li>
+              <strong>One runtime harness everywhere. </strong>Terminal coding
+              sessions (<code>pi</code> via Rex) and every chat, iMessage, and
+              guest turn inside the daemon run on Pi agent
+              (<code>@earendil-works/pi-coding-agent</code>). Daemon roles
+              boot with built-in coding tools disabled and an isolated
+              <code>agentDir</code> so coding config never leaks into chat.
+            </li>
+            <li>
+              <strong>Stdlib CLIs as the capability boundary.</strong> Instead
+              of talking to Fastmail, Plex, Obsidian, banking, etc directly, the
+              daemon shells out to zero-dependency Python CLIs in
+              <code>~/.local/bin/</code>. That means the coding agents, chat
+              apps, iMessage assistant, and other channels all hit the exact
+              same tested tools and safety boundaries.
+            </li>
+            <li>
+              <strong>Minimal dependencies everywhere.</strong> The daemon has
+              two npm packages (<code>pi-coding-agent</code> and
+              <code>@simplewebauthn/server</code>), using Node's built-in
+              <code>node:sqlite</code> and <code>node:http2</code>. The
+              iMessage bridge has one (<code>spectrum-ts</code>). The Web SPA
+              has zero packages and no bundler. The WidgetKit extension has zero
+              Swift packages; the native apps pull in only MLX Swift for
+              on-device fallback (plus <code>moonshine-swift</code> on iOS for
+              dictation).
+            </li>
+          </ul>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 422" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VALIS system topology connecting user surfaces to the Mac Studio daemon, local models, stdlib CLI capability boundary, and state or services">
+              <!-- Column labels -->
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">surfaces</text>
+              <text x="236" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">mac studio · m5 ultra 512 gb</text>
+              <text x="516" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">cli boundary</text>
+              <text x="652" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">state &amp; services</text>
+
+              <!-- Studio outer frame -->
+              <rect x="232" y="30" width="256" height="356" rx="5" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="4 3" />
+
+              <!-- Column 1: Surfaces -->
+              <g font-family="var(--sans)">
+                <rect x="16" y="38" width="184" height="68" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="59" fill="var(--text)" font-size="12.5" font-weight="600">iPhone + WidgetKit</text>
+                <text x="26" y="77" fill="var(--muted)" font-family="var(--code)" font-size="10.5">SwiftUI · WKWebView</text>
+                <text x="26" y="93" fill="var(--faint)" font-family="var(--code)" font-size="10.5">Moonshine voice ASR</text>
+
+                <rect x="16" y="120" width="184" height="68" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="141" fill="var(--text)" font-size="12.5" font-weight="600">MacBook Pro</text>
+                <text x="26" y="159" fill="var(--muted)" font-family="var(--code)" font-size="10.5">VALIS.app · pi in Rex</text>
+                <text x="26" y="175" fill="var(--faint)" font-family="var(--code)" font-size="10.5">remote panes via Rex</text>
+
+                <rect x="16" y="202" width="184" height="68" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="223" fill="var(--text)" font-size="12.5" font-weight="600">Web SPA</text>
+                <text x="26" y="241" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Tailscale / CF Access</text>
+                <text x="26" y="257" fill="var(--faint)" font-family="var(--code)" font-size="10.5">passkey + RS256 JWT</text>
+
+                <rect x="16" y="284" width="184" height="68" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="305" fill="var(--text)" font-size="12.5" font-weight="600">iMessage</text>
+                <text x="26" y="323" fill="var(--muted)" font-family="var(--code)" font-size="10.5">owner + plex-guest</text>
+                <text x="26" y="339" fill="var(--faint)" font-family="var(--code)" font-size="10.5">via Photon Cloud</text>
+              </g>
+
+              <!-- Column 2: Mac Studio -->
+              <rect x="256" y="44" width="214" height="118" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="266" y="66" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13" font-weight="600">valis daemon</text>
+              <text x="460" y="66" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">node 22</text>
+              <line x1="266" y1="76" x2="460" y2="76" stroke="var(--hairline)" />
+              <text x="266" y="95" fill="var(--text)" font-family="var(--code)" font-size="10.5">Pi SDK · turns · SSE</text>
+              <text x="266" y="113" fill="var(--text)" font-family="var(--code)" font-size="10.5">SQLite FTS5 · JSONL trees</text>
+              <text x="266" y="131" fill="var(--text)" font-family="var(--code)" font-size="10.5">agent bus · widgets · APNs</text>
+              <text x="266" y="149" fill="var(--muted)" font-family="var(--code)" font-size="10.5">WebAuthn · CF Access</text>
+
+              <rect x="256" y="180" width="214" height="62" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="266" y="201" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Local Models (mlx-serve)</text>
+              <text x="266" y="219" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Qwen4-35B · 1M ctx</text>
+              <text x="266" y="234" fill="var(--muted)" font-family="var(--code)" font-size="10.5">DeepSeek 4.1 · 1M ctx</text>
+
+              <rect x="256" y="258" width="214" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="266" y="279" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">photon-bridge</text>
+              <text x="266" y="298" fill="var(--muted)" font-family="var(--code)" font-size="10.5">outbound gRPC · 0 open ports</text>
+
+              <rect x="256" y="328" width="214" height="46" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="266" y="348" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">LaunchAgents</text>
+              <text x="266" y="364" fill="var(--muted)" font-family="var(--code)" font-size="10">fastmail-priority · sync</text>
+
+              <!-- Column 3: Stdlib CLI Capability Boundary -->
+              <rect x="516" y="38" width="112" height="336" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="526" y="58" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Stdlib CLIs</text>
+              <text x="526" y="73" fill="var(--faint)" font-family="var(--code)" font-size="10">~/.local/bin/</text>
+              <line x1="524" y1="82" x2="620" y2="82" stroke="var(--hairline)" />
+
+              <!-- Row 1 -> Personal State -->
+              <text x="526" y="102" fill="var(--muted)" font-family="var(--code)" font-size="10.5">mem</text>
+
+              <line x1="524" y1="120" x2="620" y2="120" stroke="var(--hairline)" stroke-dasharray="2 2" />
+              <!-- Row 2 -> Media Server -->
+              <text x="526" y="152" fill="var(--muted)" font-family="var(--code)" font-size="10.5">mediaq</text>
+              <text x="526" y="169" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-backup</text>
+
+              <line x1="524" y1="204" x2="620" y2="204" stroke="var(--hairline)" stroke-dasharray="2 2" />
+              <!-- Row 3 -> External APIs -->
+              <text x="526" y="232" fill="var(--muted)" font-family="var(--code)" font-size="10.5">mailq / move</text>
+              <text x="526" y="249" fill="var(--muted)" font-family="var(--code)" font-size="10.5">banking</text>
+              <text x="526" y="266" fill="var(--muted)" font-family="var(--code)" font-size="10.5">brave-search</text>
+
+              <line x1="524" y1="292" x2="620" y2="292" stroke="var(--hairline)" stroke-dasharray="2 2" />
+              <!-- Row 4 -> Local & Fleet -->
+              <text x="526" y="320" fill="var(--muted)" font-family="var(--code)" font-size="10.5">look · fleetq</text>
+              <text x="526" y="337" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-agent</text>
+              <text x="526" y="354" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-widget</text>
+
+              <!-- Column 4: State & Services -->
+              <g font-family="var(--sans)">
+                <rect x="652" y="38" width="152" height="74" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="662" y="59" fill="var(--text)" font-size="12.5" font-weight="600">Personal State</text>
+                <text x="662" y="77" fill="var(--muted)" font-family="var(--code)" font-size="10.5">~/home/profile.md</text>
+                <text x="662" y="93" fill="var(--faint)" font-family="var(--code)" font-size="10.5">Obsidian vault</text>
+
+                <rect x="652" y="124" width="152" height="74" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="662" y="145" fill="var(--text)" font-size="12.5" font-weight="600">Media Server</text>
+                <text x="662" y="163" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Plex · Sonarr/Radarr</text>
+                <text x="662" y="179" fill="var(--faint)" font-family="var(--code)" font-size="10.5">SABnzbd · restic</text>
+
+                <rect x="652" y="210" width="152" height="76" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="662" y="231" fill="var(--text)" font-size="12.5" font-weight="600">External APIs</text>
+                <text x="662" y="249" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Fastmail · Banking</text>
+                <text x="662" y="265" fill="var(--faint)" font-family="var(--code)" font-size="10.5">Brave · APNs · R2</text>
+
+                <rect x="652" y="298" width="152" height="76" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="662" y="319" fill="var(--text)" font-size="12.5" font-weight="600">Local &amp; Fleet</text>
+                <text x="662" y="337" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Seatbelt sandboxes</text>
+                <text x="662" y="353" fill="var(--faint)" font-family="var(--code)" font-size="10.5">Rex panes · Tailscale</text>
+              </g>
+
+              <!-- Arrows: Surfaces -> Studio (neutral solid for direct, dashed for relayed) -->
+              <path d="M200 72 H218 V86 H254" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M200 154 H218 V104 H254" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M200 236 H218 V122 H254" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M200 318 H218 V292 H254" stroke="var(--muted)" stroke-width="1.35" stroke-dasharray="4 3" />
+
+              <!-- Internal Studio arrows (zero crossings) -->
+              <line x1="363" y1="162" x2="363" y2="178" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M359 173 L363 179 L367 173" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <path d="M256 276 H244 V142 H254" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M249 138 L255 142 L249 146" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <path d="M470 351 H480 V132 H472" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M477 128 L471 132 L477 136" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <!-- Arrow: valis daemon -> Stdlib CLIs -->
+              <line x1="470" y1="102" x2="514" y2="102" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M509 98 L515 102 L509 106" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <!-- Arrows: Stdlib CLIs -> Targets -->
+              <line x1="628" y1="98" x2="650" y2="98" stroke="var(--muted)" stroke-width="1.35" />
+              <line x1="628" y1="161" x2="650" y2="161" stroke="var(--muted)" stroke-width="1.35" />
+              <line x1="628" y1="248" x2="650" y2="248" stroke="var(--muted)" stroke-width="1.35" />
+              <line x1="628" y1="336" x2="650" y2="336" stroke="var(--muted)" stroke-width="1.35" />
+
+              <!-- Arrowheads -->
+              <path d="M249 82 L255 86 L249 90" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M249 100 L255 104 L249 108" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M249 118 L255 122 L249 126" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M249 288 L255 292 L249 296" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M645 94 L651 98 L645 102" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M645 157 L651 161 L645 165" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M645 244 L651 248 L645 252" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M645 332 L651 336 L645 340" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <!-- Minimal legend -->
+              <line x1="16" y1="406" x2="36" y2="406" stroke="var(--muted)" stroke-width="1.35" />
+              <text x="42" y="410" fill="var(--faint)" font-family="var(--code)" font-size="10">direct / local</text>
+              <line x1="146" y1="406" x2="166" y2="406" stroke="var(--muted)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <text x="172" y="410" fill="var(--faint)" font-family="var(--code)" font-size="10">relayed / async</text>
+            </svg>
+            <figcaption>
+              Every surface shares the same harness, memory, and stdlib CLIs.
+            </figcaption>
+          </figure>
+
+          <p>
+            Conversations actually live in <strong>two stores</strong>. SQLite
+            (WAL + FTS5) keeps a flat index for fast chat lists, search,
+            attachments, metrics, and streaming resume. Each thread's actual
+            LLM context lives on disk in Pi's own append-only JSONL format,
+            which models a conversation as a branching tree with a pointer to
+            the current leaf. Splitting them keeps the UI fast without parsing
+            hundreds of JSONL files, and lets Pi handle branching and
+            compaction natively.
+          </p>
+
+          <h2>Channels, roles, and models</h2>
+          <p>
+            The daemon splits access along two lines:
+            <strong>channels</strong> and <strong>roles</strong>.
+          </p>
+          <p>
+            A <strong>channel</strong> is a conversation namespace. Each chat,
+            search query, and attachment is scoped to one, so each surface only
+            sees its own history:
+          </p>
+          <ul>
+            <li><code>app</code> for my iOS/macOS/web chat list</li>
+            <li><code>imessage-luke</code> for my 1:1 iMessage thread</li>
+            <li>
+              <code>plex-guest</code> for a separate Plex-only iMessage thread
+              my girlfriend can text to download shows
+            </li>
+          </ul>
+          <p>
+            A <strong>role</strong> is the runtime policy attached to that
+            channel: its system prompt, tool allowlist, whether my personal
+            memory gets injected, and its compaction rules.
+          </p>
+          <p>
+            Each bearer token maps 1:1 to a role and channel, so the API
+            enforces both which threads a client can see and what the model can
+            do inside them. Alongside the three daemon roles
+            (<code>personal-qa</code>, <code>imessage-luke</code>,
+            <code>plex-guest</code>), the table below includes standalone
+            <code>pi</code> coding sessions and proactive wake turns (which run
+            inside <code>imessage-luke</code> with a stripped-down toolset):
+          </p>
+
+          <figure class="breakout plate">
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th>capability</th>
+                    <th>coding (pi)</th>
+                    <th>personal-qa</th>
+                    <th>imessage-luke</th>
+                    <th>wake turn</th>
+                    <th>plex-guest</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Profile &amp; Obsidian</th>
+                    <td class="g-rw">● CLI</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-no">—</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                  <tr>
+                    <th>Fastmail (read / move)</th>
+                    <td class="g-rw">● CLI</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-no">—</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                  <tr>
+                    <th>Banking</th>
+                    <td class="g-ro">◐ CLI</td>
+                    <td class="g-ro">◐</td>
+                    <td class="g-ro">◐</td>
+                    <td class="g-no">—</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                  <tr>
+                    <th>Plex / Radarr / Sonarr</th>
+                    <td class="g-rw">● CLI</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-no">—</td>
+                    <td class="g-ro">◐</td>
+                  </tr>
+                  <tr>
+                    <th>Rex terminals &amp; shell</th>
+                    <td class="g-rw">● full</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-no">—</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                  <tr>
+                    <th>Widgets (micro-apps)</th>
+                    <td class="g-rw">● CLI</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-no">—</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                  <tr>
+                    <th>Tracked tasks &amp; notify</th>
+                    <td class="g-rw">● CLI</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-rw">●</td>
+                    <td class="g-ro">◐ 5 tools</td>
+                    <td class="g-no">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="matrix-legend">
+              <span><strong style="color:var(--orange-ink)">●</strong> read/write</span>
+              <span><strong style="color:var(--text)">◐</strong> read-only or scoped</span>
+              <span><strong>—</strong> blocked at runtime</span>
+            </div>
+            <figcaption>
+              Daemon roles boot with an explicit tool allowlist and zero
+              built-in Pi coding tools; only standalone <code>pi</code>
+              sessions get a raw shell.
+            </figcaption>
+          </figure>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>coding (pi)</dt>
+              <dd>Regular Pi Rex sessions running directly on my MacBook Pro or Studio (outside the daemon). Full shell and file access, hitting shared services through the same Python CLIs.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>personal-qa</dt>
+              <dd>"Personal Q&amp;A": Multi-threaded chats in the iOS, macOS, and web apps. Scoped to allowlisted personal tools instead of Pi's raw coding shell.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>imessage-luke</dt>
+              <dd>Single-threaded 1:1 iMessage assistant. Same personal tools as the chat apps, defaulting to DeepSeek.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>wake turn</dt>
+              <dd>Proactive turns triggered in the <code>imessage-luke</code> thread when an email alert or background task event arrives. Locked to five tools: <code>send_luke</code>, <code>no_message</code>, <code>task_list</code>, <code>task_get</code>, and restricted <code>task_update</code>. No shell, web, or email access.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>plex-guest</dt>
+              <dd>Separate guest iMessage channel for searching and requesting media on Plex, Sonarr, and Radarr. Completely isolated from my personal data, mail, notes, and machines.</dd>
+            </div>
+          </dl>
+
+          <p>
+            Separating the UIs and trust tiers doesn't mean my own channels
+            are siloed from each other. Because <code>coding (pi)</code>,
+            <code>personal-qa</code>, and <code>imessage-luke</code> all share
+            the same live workspace (Rex sessions, the task registry, widgets,
+            and Obsidian/profile memory), they can inspect and hand work off
+            across surfaces. I can text VALIS over iMessage or ask in the
+            iPhone app to kick off a <code>pi</code> session on my MacBook
+            Pro, check what an open terminal pane is doing from another
+            device, answer a blocked coding agent from my phone, or walk over
+            to my laptop and take over the live pane myself. A webapp chat can
+            push a status note over to my iMessage thread, or push a widget
+            that hot-reloads straight onto my phone. Only
+            <code>plex-guest</code> is actually walled off.
+          </p>
+
+          <p>
+            On the inference side, the Mac Studio keeps two models resident in
+            unified memory: <strong>Qwen4-35B-A3B</strong> (1M context) is
+            the fast default for chat, while
+            <strong>DeepSeek-V4.1-Flash-1214</strong> (1M context) is
+            available in the chat switcher and serves as the default in Pi. A
+            few daemon-side tricks keep local responses snappy even on
+            long-running threads:
+          </p>
+          <ul>
+            <li>
+              <strong>Stable system prompts:</strong> the system prompt only
+              gets the calendar date, never a ticking clock. Exact timestamps
+              and any queued notifications go on each user message instead so
+              the prefix cache stays warm across turns.
+            </li>
+            <li>
+              <strong>Non-destructive pruning:</strong> because the 1:1
+              iMessage thread never resets, old images and bulky tool outputs
+              beyond the last few turns get replaced with short stubs in memory
+              before hitting the model. The full transcript stays intact on
+              disk, and ordinary text turns age out untouched so normal
+              conversation keeps hitting the prefix cache.
+            </li>
+            <li>
+              <strong>Idle background compaction:</strong> long iMessage
+              threads compact in the background so I don't hit a compaction
+              pause when sending a text, with a custom continuity-notes prompt
+              instead of Pi's coding-session summary prompt.
+            </li>
+          </ul>
+
+          <h2>The apps</h2>
+          <p>
+            For the native iOS and macOS SwiftUI app, I went with a plain text
+            layout: SF&nbsp;Pro for my prompts, New&nbsp;York serif for model
+            responses, SF&nbsp;Mono for thinking blocks, tool calls, and live
+            <code>tok/s</code>. The giant "bug report" button will stay there
+            until I stop having to file so many bugs. I know it looks a bit
+            like Claudeslop but I dig it.
+          </p>
+
+          <figure class="phone-shot">
+            <picture>
+              <source srcset="/writing/valis/ios-chat.webp" type="image/webp" />
+              <img
+                src="/writing/valis/ios-chat.jpg"
+                alt="VALIS iOS app showing a New York serif response, SF Mono thinking duration and token-per-second timings, the top-right bug report ladybug button, and the message composer with Qwen4 selected"
+                width="919"
+                height="2000"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>
+              iOS app
+            </figcaption>
+          </figure>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>On-device voice</dt>
+              <dd>Moonshine Medium Streaming (269&nbsp;MB), seeded before each recording with fixed terms like <code>VALIS</code> and <code>Tailscale</code> plus proper nouns pulled from the current chat so it spells them right.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>On-device LLM fallback</dt>
+              <dd>Both the iPhone and Mac apps bundle MLX Swift for offline or fallback chat (defaulting to 4-bit Qwen3.5&nbsp;4B on iPhone and 9B on Mac, with presets for other MLX models). Local turns queue on device and sync back into both SQLite and Pi's JSONL session once the Studio is reachable again, so you can pick the same thread right back up on the bigger models.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Snapshot-first SSE</dt>
+              <dd>iOS kills idle streaming connections when you background the app or switch networks. On reconnect, clients fetch the current response snapshot first, then open a Server-Sent Events stream from the last chunk they already have.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Hybrid PDF intake</dt>
+              <dd>A small Swift helper pulls text via <code>PDFKit</code>; scanned PDFs with almost no extractable text render pages to JPEGs for the vision model.</dd>
+            </div>
+          </dl>
+
+          <p>
+            Alongside the native apps, the daemon serves a plain zero-build
+            web app that is reachable directly over Tailscale, or over public
+            HTTPS behind Cloudflare Access and passkeys.
+          </p>
+
+          <h2>VALIS Widgets: micro-apps and Home Screen widgets</h2>
+          <p>
+            The part I've been having the most fun with is <strong>VALIS
+            Widgets</strong>: small stateful web apps that run inside the
+            iPhone, Mac, and Web clients — and can also pin to my iOS Home
+            Screen as interactive native SwiftUI widgets — written and
+            hot-reloaded by local agents without opening Xcode. I guess this
+            is kind of my little version of Claude Artifacts or whatever.
+            Sitting on my couch and prompting new widgets is a hoot.
+          </p>
+
+          <div class="phone-pair">
+            <figure>
+              <picture>
+                <source srcset="/writing/valis/widget-practice-loops.webp" type="image/webp" />
+                <img
+                  src="/writing/valis/widget-practice-loops.jpg"
+                  alt="Practice Loops VALIS micro-app inside the iOS app showing Autumn Leaves chord progression chart, 60 BPM swing tempo slider, and top-right Chat and reload buttons"
+                  width="919"
+                  height="2000"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <figcaption>
+                Valis micro-app (chord loops)
+              </figcaption>
+            </figure>
+            <figure>
+              <picture>
+                <source srcset="/writing/valis/widget-mac-studio.webp" type="image/webp" />
+                <img
+                  src="/writing/valis/widget-mac-studio.jpg"
+                  alt="Mac Studio native iOS Home Screen WidgetKit widget showing GPU utilization, 445 of 512 GB memory usage, 30-minute sparklines, and resident local models"
+                  width="919"
+                  height="2000"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <figcaption>
+                iOS Home Screen widget (server dashboard)
+              </figcaption>
+            </figure>
+          </div>
+
+          <p>
+            Right now I have a few on my phone: a chromatic guitar tuner
+            backed by a native Swift microphone pitch detector; a
+            chord-progression looper and metronome for guitar practice; and a
+            dashboard (smh) for my inference server showing models served,
+            current requests, GPU/memory %, avg tok/s, etc.
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 348" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VALIS Widgets two-path architecture: an agent pushes one bundle to the VALIS daemon, which serves index.html into a sandboxed WebView or iframe for micro-apps and decodes widget.json directly into SwiftUI inside the iOS WidgetKit extension">
+              <!-- Top row: Agent -> VALIS Daemon -->
+              <rect x="36" y="22" width="200" height="70" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="48" y="44" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Agent Pushes Bundle</text>
+              <text x="48" y="62" fill="var(--muted)" font-family="var(--code)" font-size="10.5">app.json · index.html</text>
+              <text x="48" y="78" fill="var(--muted)" font-family="var(--code)" font-size="10.5">widget.json · assets/</text>
+
+              <line x1="236" y1="57" x2="270" y2="57" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M264 52 L271 57 L264 62" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="272" y="16" width="532" height="82" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="286" y="38" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13.5" font-weight="600">VALIS Daemon (Widgets)</text>
+              <text x="790" y="38" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">SQLite + SSE</text>
+              <line x1="286" y1="48" x2="790" y2="48" stroke="var(--hairline)" />
+              <text x="286" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12">Versioned bundle files (SHA-256) and shared JSON state</text>
+              <text x="286" y="86" fill="var(--muted)" font-family="var(--code)" font-size="10.5">PUT /state (full doc, versioned)  ·  POST /state/apply (atomic ops)</text>
+
+              <!-- Two execution paths branching down (both 76px from card left edge) -->
+              <path d="M350 98 V114 H112 V142" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M107 136 L112 143 L117 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <text x="122" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">index.html → micro-app</text>
+
+              <line x1="506" y1="98" x2="506" y2="142" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M501 136 L506 143 L511 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <text x="516" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">widget.json + state → Home Screen</text>
+
+              <!-- Left runtime: Sandboxed Web Shell -->
+              <rect x="36" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="50" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Sandboxed Web Shell</text>
+              <text x="396" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">iOS · Mac · Web</text>
+              <line x1="50" y1="177" x2="396" y2="177" stroke="var(--hairline)" />
+              <text x="50" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">WKWebView (valis-app://&lt;slug&gt;/) or sandboxed iframe</text>
+              <text x="50" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• connect-src 'none' CSP by default (no outbound network)</text>
+              <text x="50" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Frozen window.valis bridge proxies state (no token in JS)</text>
+              <text x="50" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Optional allowMic streams native Swift pitch detection</text>
+
+              <!-- Right runtime: Native SwiftUI Renderer -->
+              <rect x="430" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="444" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Native SwiftUI Renderer</text>
+              <text x="790" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">WidgetKit · ~30 MB</text>
+              <line x1="444" y1="177" x2="790" y2="177" stroke="var(--hairline)" />
+              <text x="444" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">No WebView, no JS — compiled SwiftUI interpreter</text>
+              <text x="444" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• Decodes bounded widget.json AST directly to SwiftUI</text>
+              <text x="444" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Reads atomic JSON snapshots from shared App Group</text>
+              <text x="444" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Button taps run AppIntent → /state/apply via Keychain</text>
+
+              <!-- Closed-loop edit bar routed cleanly along outer left margin -->
+              <path d="M136 280 V316 H18 V57 H34" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <path d="M28 52 L35 57 L28 62" stroke="var(--orange)" stroke-width="1.35" fill="none" />
+              <line x1="136" y1="316" x2="170" y2="316" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <rect x="170" y="298" width="634" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="487" y="320" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12">
+                Edit loop: captured JS errors or toolbar Chat button → agent patches bundle → SSE hot reload
+              </text>
+            </svg>
+            <figcaption>
+              One bundle format splits across two runtimes: sandboxed HTML/JS
+              for full in-app micro-apps, and a declarative JSON UI language
+              interpreted straight into SwiftUI for native Home Screen widgets.
+            </figcaption>
+          </figure>
+
+          <h3>The sandboxed web shell</h3>
+          <p>
+            A widget bundle is a small folder — <code>app.json</code> plus an
+            optional <code>index.html</code>, an optional
+            <code>widget.json</code>, and any static assets — pushed to the
+            daemon by an agent. Inside the iOS and macOS apps,
+            <code>index.html</code> loads on a custom URL scheme
+            (<code>valis-app://&lt;slug&gt;/</code>) with a
+            <code>connect-src 'none'</code> Content Security Policy by default,
+            so agent-written JavaScript can't phone home or exfiltrate state.
+            The web app runs the same bundle inside a sandboxed
+            <code>iframe</code>.
+          </p>
+          <p>
+            The VALIS bearer token never enters JavaScript. Instead, the host
+            shell injects a frozen <code>window.valis</code> bridge that
+            proxies state reads, writes, and chat handoffs through native code.
+            Because custom URL schemes aren't a browser Secure Context — which
+            breaks standard <code>getUserMedia</code> microphone access —
+            bundles can opt into <code>"allowMic": true</code> in
+            <code>app.json</code> to subscribe to a native Swift pitch stream
+            on <code>window.valis.pitch</code> instead (that's how the guitar
+            tuner works).
+          </p>
+
+          <h3>The declarative widget language (<code>widget.json</code>)</h3>
+          <p>
+            On iOS, you can't download and run new code inside a Home Screen
+            widget. iOS code-signing blocks shipping Swift code at runtime,
+            WidgetKit forbids WebViews and JS runtimes, and the extension only
+            gets ~30&nbsp;MB of RAM to snapshot a compiled SwiftUI tree before
+            iOS freezes it (you also can't safely share a live SQLite database
+            inside an App Group).<sup class="note-ref">2</sup>
+          </p>
+          <aside class="sidenote">
+            <span class="sn-num">2</span>
+            Putting live SQLite inside an iOS App Group shared with an
+            extension invites <code>0xdead10cc</code> kills when iOS suspends
+            the app while holding a file lock. Atomic JSON snapshots plus a
+            shared Keychain access group avoid that whole failure mode.
+          </aside>
+          <p>
+            To let agents build and iterate on native Home Screen widgets
+            without touching Xcode, VALIS ships a compiled SwiftUI interpreter
+            inside the WidgetKit extension and defines a small declarative UI
+            language in <code>widget.json</code>. Instead of shipping code,
+            agents push a JSON view tree that the extension decodes and renders
+            against an atomic JSON state snapshot:
+          </p>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>Layout &amp; display</dt>
+              <dd><code>vstack</code>, <code>hstack</code>, <code>zstack</code>, <code>spacer</code>, and <code>divider</code> arrange <code>text</code>, SF <code>symbol</code>, bundled <code>image</code> (no remote URLs), <code>progress</code>, <code>gauge</code>, and native Swift Charts <code>chart</code> nodes (<code>line</code>, <code>area</code>, or <code>bar</code> sparklines).</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Bindings &amp; timers</dt>
+              <dd>Strings interpolate <code>{{state...}}</code> from the server-synced snapshot and <code>{{ui...}}</code> from client-local UI state. Dates with <code>"format": "relative"</code> or <code>"timer"</code> hand off to iOS's native ticking <code>Text(date, style: .relative)</code> — that's how the <code>4 sec</code> counter in the Mac Studio screenshot ticks live without burning WidgetKit reloads.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Bounded logic</dt>
+              <dd><code>when</code> evaluates comparisons (<code>eq</code>, <code>gt</code>, <code>gte</code>, <code>truthy</code>, etc. — e.g. turning the GPU percentage amber above 80%) and <code>forEach</code> iterates arrays or keyed objects up to 12 items. There is no general scripting, and validation caps every spec at depth 8, 192 nodes, and 180 chart points so a bad LLM edit can't blow the 30&nbsp;MB extension budget.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Sizes &amp; Live Activities</dt>
+              <dd>One file can define per-size trees under <code>layouts</code> (<code>small</code>, <code>medium</code>, <code>large</code>, <code>extraLargePortrait</code>, plus Lock Screen accessory slots) or a single <code>root</code> fallback, along with an optional <code>liveActivity</code> tree for the Dynamic Island.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Declarative actions</dt>
+              <dd>Instead of JS click handlers, a <code>button</code> declares server state <code>ops</code>, instant client-only <code>localOps</code> (e.g. flipping a tab inside a widget with zero network call), or <code>refresh: true</code> (the refresh icon in the Mac Studio header).</dd>
+            </div>
+          </dl>
+
+          <p>
+            Inside the extension, a recursive SwiftUI view switches directly on
+            <code>node.type</code> to emit real SwiftUI primitives —
+            deliberately avoiding <code>AnyView</code> type erasure, because
+            WidgetKit strips interactivity from <code>Button(intent:)</code> if
+            a view is type-erased. The web app ships a matching JS interpreter
+            tested against shared conformance fixtures so the same
+            <code>widget.json</code> renders in a browser too. Here's a trimmed
+            slice of the actual <code>widget.json</code> behind the Mac Studio
+            Home Screen widget above:
+          </p>
+          <pre><code>{
+  "schemaVersion": 1,
+  "title": "Mac Studio",
+  "layouts": {
+    "extraLargePortrait": {
+      "type": "vstack",
+      "children": [
+        {
+          "type": "hstack",
+          "children": [
+            { "type": "symbol", "name": "bolt.fill" },
+            { "type": "text", "text": "Mac Studio" },
+            {
+              "type": "text",
+              "text": "{{state.synced_at}}",
+              "format": "relative"
+            },
+            {
+              "type": "button",
+              "symbol": "arrow.clockwise",
+              "action": { "refresh": true }
+            }
+          ]
+        },
+        {
+          "type": "when",
+          "path": "gpu.util",
+          "gte": 80,
+          "then": {
+            "type": "text",
+            "text": "{{state.card.gpu_pct}}",
+            "color": "amber"
+          },
+          "else": {
+            "type": "text",
+            "text": "{{state.card.gpu_pct}}",
+            "color": "ink"
+          }
+        },
+        {
+          "type": "chart",
+          "path": "history.gpu",
+          "kind": "area",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "type": "forEach",
+          "path": "models",
+          "item": "m",
+          "maxItems": 3,
+          "children": [
+            {
+              "type": "hstack",
+              "children": [
+                { "type": "text", "text": "{{m.name}}" },
+                { "type": "spacer" },
+                {
+                  "type": "text",
+                  "text": "{{m.state}} · {{m.resident_gb}} GB"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}</code></pre>
+
+          <h3>Two state APIs so Home Screen taps don't conflict</h3>
+          <p>
+            Full micro-apps inside VALIS often edit a whole JSON document at
+            once (a settings panel, a practice log, etc.). For that,
+            <code>PUT /state</code> takes the replacement document plus the
+            last revision the client saw; if another device wrote in the
+            meantime, the server rejects it with a <code>409</code> conflict so
+            you don't silently clobber edits.
+          </p>
+          <p>
+            Interactive Home Screen widgets have the opposite problem. iOS only
+            refreshes WidgetKit timelines periodically, so the widget sitting
+            on your Home Screen might still be rendering revision&nbsp;4 while
+            the Studio is already on revision&nbsp;7. If tapping a
+            <code>+1</code> button sent a full-document <code>PUT</code> at
+            revision&nbsp;4, it would bounce with a conflict every time — and
+            overwriting blindly would wipe out whatever you changed on your
+            Mac.
+          </p>
+          <p>
+            Instead, Home Screen buttons run a Swift <code>AppIntent</code>
+            that posts the small operation list from <code>widget.json</code>
+            (<code>inc</code>, <code>toggle</code>, <code>set</code>,
+            <code>push</code>, <code>delete</code>) plus a per-tap idempotency
+            key to <code>POST /state/apply</code>. Because the extension reads
+            the bearer token directly from a shared Keychain access group, taps
+            reach the Studio and redraw the widget even if the main app isn't
+            running. The daemon applies the op against the <em>current</em>
+            server state and returns the fresh snapshot — and for lists like
+            checklists, widgets key items by ID instead of array index so
+            tapping row&nbsp;2 on a stale screen can't toggle the wrong item.
+          </p>
+
+          <h3>Editing and error capture</h3>
+          <p>
+            To iterate on a widget directly from the phone, every widget screen
+            has a Chat button that opens a thread pointed at that widget, and
+            the native shell forwards uncaught WebView JS errors back to the
+            daemon tagged by bundle hash (so old errors drop off once a new
+            version ships). When something breaks, an <em>Ask VALIS to fix</em>
+            button hands the error log straight to chat; the agent patches the
+            bundle, pushes it, and the daemon sends an SSE event that
+            hot-reloads the WebView.
+          </p>
+
+          <h2>The iMessage assistant channel</h2>
+          <p>
+            iMessage is my single-threaded assistant surface — the lowest-friction
+            way to text VALIS a quick question, check email or banking, queue
+            something on Plex, or get pinged proactively when something needs
+            attention. It runs through a small bridge daemon holding an
+            <em>outbound</em> TLS gRPC connection to Photon Cloud, a hosted
+            iMessage relay (<code>spectrum-ts</code>), so the Studio doesn't
+            expose any inbound ports.
+          </p>
+          <p>
+            Proactive pings feed into the same thread through a coalescing
+            event bus inside the VALIS daemon — an HTTP endpoint backed by a
+            SQLite event queue. Its primary job is tracking background coding
+            tasks: when I ask VALIS to kick off work from a text, or tap the
+            in-app bug-report button (which bundles diagnostics and recent
+            messages into a Markdown dossier), the daemon opens an interactive
+            <code>pi</code> session in Rex on my MacBook Pro with
+            <code>VALIS_TASK_ID</code> set in its shell. Because interactive
+            coding agents sit at their TUI prompt when they finish instead of
+            exiting — and LLMs regularly forget to report back on their own —
+            task updates flow back into the daemon's queue through three
+            layers:
+          </p>
+          <ol>
+            <li>
+              <strong>The <code>valis-agent</code> CLI:</strong> a small Python
+              CLI installed on both the Studio and my MacBook Pro with
+              subcommands like <code>valis-agent ask</code>,
+              <code>report</code>, <code>done</code>, and <code>fail</code>.
+              When a coding agent runs it, it reads <code>VALIS_TASK_ID</code>
+              and posts a JSON event to the VALIS daemon's HTTP queue on the
+              Studio (locally on the Studio, or piped over SSH from my laptop)
+              using a scoped bearer token that can only write task events.
+            </li>
+            <li>
+              <strong>A Pi lifecycle extension:</strong> every <code>pi</code>
+              session loads a small TypeScript plugin that stays completely
+              dormant on normal terminal sessions, but activates whenever
+              <code>VALIS_TASK_ID</code> is set. Whenever the agent finishes a
+              turn and goes idle at the prompt — or the session exits — the
+              extension automatically invokes <code>valis-agent</code> itself,
+              sending the tail of the agent's last reply to the same daemon
+              queue (keyed by session and leaf ID so it doesn't double-notify).
+            </li>
+            <li>
+              <strong>Daemon Rex poller:</strong> if the terminal pane crashes
+              or gets closed before either hook fires, a poller inside the
+              VALIS daemon checks each active task's Rex pane every 30 seconds
+              via the <code>rex</code> CLI. If the process is gone, it grabs
+              the last lines of terminal scrollback and writes an exit event
+              directly into its own SQLite queue so a dead task never vanishes
+              silently.
+            </li>
+          </ol>
+          <p>
+            Because the bus is just an authenticated HTTP queue, smaller
+            standalone watchers plug into the exact same pipeline — for
+            example, a Fastmail watcher that listens to incoming mail over
+            JMAP, classifies it with Qwen4&nbsp;35B, and posts urgent emails
+            into the queue.
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 314" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proactive iMessage Agent Bus event coalescing, code-locked 5-tool wake turn, at-most-once delivery, and Pi JSONL preemption rollback">
+              <!-- Producers -->
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">event producers</text>
+              <g font-family="var(--sans)">
+                <rect x="16" y="32" width="174" height="50" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="53" fill="var(--text)" font-size="12.5" font-weight="600">pi in Rex</text>
+                <text x="26" y="70" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-agent + settled</text>
+
+                <rect x="16" y="92" width="174" height="50" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="113" fill="var(--text)" font-size="12.5" font-weight="600">App Bug Report</text>
+                <text x="26" y="130" fill="var(--muted)" font-family="var(--code)" font-size="10.5">spawns pi on MacBook</text>
+
+                <rect x="16" y="152" width="174" height="50" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="173" fill="var(--text)" font-size="12.5" font-weight="600">Pane Poller</text>
+                <text x="26" y="190" fill="var(--muted)" font-family="var(--code)" font-size="10.5">30s dead-pane check</text>
+
+                <rect x="16" y="212" width="174" height="50" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="26" y="233" fill="var(--text)" font-size="12.5" font-weight="600">fastmail-priority</text>
+                <text x="26" y="250" fill="var(--muted)" font-family="var(--code)" font-size="10.5">Qwen4 urgent email</text>
+              </g>
+
+              <!-- Connectors to Event Coalescer -->
+              <path d="M190 57 H212 V237 H190 M190 117 H212 M190 177 H212 M212 147 H236" stroke="var(--muted)" stroke-width="1.3" />
+              <path d="M230 142 L237 147 L230 152" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <!-- Event Coalescer -->
+              <rect x="238" y="64" width="172" height="166" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="250" y="88" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Event Coalescer</text>
+              <line x1="250" y1="98" x2="398" y2="98" stroke="var(--hairline)" />
+              <text x="250" y="118" fill="var(--text)" font-family="var(--code)" font-size="11" font-weight="600">Tier 1 · Wake</text>
+              <text x="250" y="135" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">needs_input, done, fail</text>
+              <text x="250" y="151" fill="var(--faint)" font-family="var(--code)" font-size="10.5">debounced + rate-capped</text>
+              <line x1="250" y1="163" x2="398" y2="163" stroke="var(--hairline)" />
+              <text x="250" y="182" fill="var(--text)" font-family="var(--code)" font-size="11" font-weight="600">Tier 2 · Digest</text>
+              <text x="250" y="199" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">progress, notes → 0 LLM</text>
+              <text x="250" y="215" fill="var(--faint)" font-family="var(--code)" font-size="10.5">folded on next user turn</text>
+
+              <!-- Arrow to Wake Turn -->
+              <line x1="410" y1="147" x2="438" y2="147" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M432 142 L439 147 L432 152" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <!-- Code-Locked Wake Turn -->
+              <rect x="440" y="76" width="160" height="142" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="452" y="99" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13" font-weight="600">Wake Turn</text>
+              <text x="452" y="117" fill="var(--faint)" font-family="var(--code)" font-size="10.5">5 tools ONLY:</text>
+              <text x="452" y="135" fill="var(--text)" font-family="var(--code)" font-size="10.5">send_luke (max 1)</text>
+              <text x="452" y="151" fill="var(--text)" font-family="var(--code)" font-size="10.5">no_message</text>
+              <text x="452" y="167" fill="var(--text)" font-family="var(--code)" font-size="10.5">task_list / get</text>
+              <text x="452" y="183" fill="var(--text)" font-family="var(--code)" font-size="10.5">task_update*</text>
+              <text x="452" y="204" fill="var(--muted)" font-family="var(--sans)" font-size="11">No shell, web, or mail</text>
+
+              <!-- Branching outcomes -->
+              <path d="M600 118 H624 V82 H642" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M636 77 L643 82 L636 87" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="644" y="34" width="160" height="106" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="656" y="55" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">At-most-once send</text>
+              <text x="656" y="74" fill="var(--muted)" font-family="var(--code)" font-size="10.5">SQLite delivery log</text>
+              <text x="656" y="90" fill="var(--muted)" font-family="var(--code)" font-size="10.5">idempotent /send</text>
+              <text x="656" y="106" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">serialized send lock</text>
+              <text x="656" y="123" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">crash-safe recovery</text>
+
+              <path d="M600 180 H624 V228 H642" stroke="var(--muted)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <path d="M636 223 L643 228 L636 233" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="644" y="164" width="160" height="134" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="4 3" />
+              <text x="656" y="185" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Preempted by text</text>
+              <text x="656" y="204" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">Before send_luke:</text>
+              <text x="656" y="221" fill="var(--muted)" font-family="var(--code)" font-size="10.5">rewind JSONL leaf</text>
+              <text x="656" y="237" fill="var(--muted)" font-family="var(--code)" font-size="10.5">+ rollback marker</text>
+              <text x="656" y="254" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">Events fold into user</text>
+              <text x="656" y="270" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">preamble; clean reply</text>
+              <text x="656" y="287" fill="var(--muted)" font-family="var(--code)" font-size="10">After: let send finish</text>
+            </svg>
+            <figcaption>
+              Background producers feed one coalescing bus; wake turns are
+              locked to five tools and either text once or stay silent
+              (*<code>task_update</code> rejects changes to alert policy,
+              title, or target so injected data can't mute or amplify alerts).
+            </figcaption>
+          </figure>
+
+          <h3>Preempting a wake turn without corrupting the thread</h3>
+          <p>
+            Because proactive alerts and my own texts share the same
+            <code>imessage-luke</code> thread, two turns can collide. Suppose a
+            background coding task finishes and the daemon starts a wake turn;
+            two seconds later, while the model is still thinking, I send a
+            text.
+          </p>
+          <p>
+            If the wake turn has already called <code>send_luke</code>, you
+            can't un-send an iMessage in flight — the daemon simply waits a few
+            seconds for it to finish committing, then runs my text next. If no
+            message has gone out yet, I shouldn't have to sit around waiting on
+            a background alert check before VALIS answers me, so the daemon
+            aborts the wake turn and lets my text jump the queue.
+          </p>
+          <p>
+            Simply calling abort breaks the thread. Pi stores each conversation
+            as an append-only JSONL tree on disk, where every entry points to a
+            <code>parentId</code> and reopening the session resumes at the last
+            entry written to the file. By the time a wake turn gets aborted
+            mid-thought, Pi has already appended the synthetic wake prompt and
+            a partial assistant message onto the end of the file — leaving a
+            phantom turn I never saw and a half-finished assistant entry
+            missing its reasoning block (which DeepSeek strictly rejects on
+            later turns).
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 296" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Append-only Pi JSONL tree showing an aborted wake turn orphaned on a dead side branch while a non-LLM rollback marker moves the active leaf back to M4 for the incoming user text">
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">append-only pi jsonl tree (entries written left → right)</text>
+
+              <!-- Shared clean history trunk -->
+              <rect x="16" y="114" width="82" height="56" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="26" y="136" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">M3</text>
+              <text x="26" y="155" fill="var(--faint)" font-family="var(--code)" font-size="10">prior turn</text>
+
+              <line x1="98" y1="142" x2="114" y2="142" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M109 137 L115 142 L109 147" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="116" y="114" width="116" height="56" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="126" y="136" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">M4 · saved leaf</text>
+              <text x="126" y="155" fill="var(--muted)" font-family="var(--code)" font-size="10">clean pre-wake</text>
+
+              <!-- Upper branch: aborted wake (orphaned) -->
+              <text x="272" y="42" fill="var(--faint)" font-family="var(--code)" font-size="10.5">1 · wake aborted before send_luke (orphaned side branch)</text>
+              <path d="M232 130 H252 V78 H270" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M265 73 L271 78 L265 83" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <rect x="272" y="52" width="138" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="4 3" />
+              <text x="282" y="73" fill="var(--muted)" font-family="var(--sans)" font-size="12" font-weight="600">wake prompt</text>
+              <text x="282" y="92" fill="var(--faint)" font-family="var(--code)" font-size="10">parent: M4</text>
+
+              <line x1="410" y1="78" x2="432" y2="78" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3" />
+              <path d="M427 73 L433 78 L427 83" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <rect x="434" y="52" width="210" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="4 3" />
+              <text x="444" y="73" fill="var(--muted)" font-family="var(--sans)" font-size="12" font-weight="600">partial assistant ✕</text>
+              <text x="444" y="92" fill="var(--faint)" font-family="var(--code)" font-size="10">missing reasoning · ignored</text>
+
+              <!-- Lower branch: rollback + clean resumed branch -->
+              <text x="272" y="170" fill="var(--faint)" font-family="var(--code)" font-size="10.5">2 · daemon branches back to M4 and appends rollback marker</text>
+              <path d="M232 154 H252 V210 H270" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M265 205 L271 210 L265 215" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="272" y="180" width="154" height="62" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="282" y="201" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12.5" font-weight="600">rollback marker</text>
+              <text x="282" y="218" fill="var(--muted)" font-family="var(--code)" font-size="10">parent: M4</text>
+              <text x="282" y="233" fill="var(--faint)" font-family="var(--code)" font-size="10">last line · non-LLM</text>
+
+              <line x1="426" y1="210" x2="448" y2="210" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M443 205 L449 210 L443 215" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="450" y="180" width="164" height="62" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="460" y="201" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">your incoming text</text>
+              <text x="460" y="218" fill="var(--muted)" font-family="var(--code)" font-size="10">+ folded alert events</text>
+              <text x="460" y="233" fill="var(--faint)" font-family="var(--code)" font-size="10">parent: rollback</text>
+
+              <line x1="614" y1="210" x2="636" y2="210" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M631 205 L637 210 L631 215" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="638" y="180" width="166" height="62" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="648" y="201" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">clean reply</text>
+              <text x="648" y="218" fill="var(--muted)" font-family="var(--code)" font-size="10">answers text + alerts</text>
+              <text x="648" y="233" fill="var(--faint)" font-family="var(--code)" font-size="10">valid reasoning chain</text>
+
+              <!-- Minimal legend -->
+              <line x1="16" y1="278" x2="36" y2="278" stroke="var(--muted)" stroke-width="1.35" />
+              <text x="42" y="282" fill="var(--faint)" font-family="var(--code)" font-size="10">active branch sent to LLM</text>
+              <line x1="226" y1="278" x2="246" y2="278" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3" />
+              <text x="252" y="282" fill="var(--faint)" font-family="var(--code)" font-size="10">orphaned lines on disk (never sent)</text>
+            </svg>
+            <figcaption>
+              Because Pi resumes from the last line in the JSONL file,
+              appending a non-LLM rollback entry parented to <code>M4</code>
+              moves the active tip off the aborted branch without rewriting
+              history.
+            </figcaption>
+          </figure>
+
+          <p>
+            To recover cleanly without rewriting the file, the daemon snapshots
+            the current leaf (<code>M4</code>) before starting any wake turn.
+            When a text preempts the wake before <code>send_luke</code> fires,
+            it aborts the run, points Pi's active branch back to
+            <code>M4</code>, and appends a tiny non-LLM rollback entry at the
+            end of the JSONL. Because that entry is now the last line in the
+            file, the next turn resumes cleanly on <code>M4</code> and ignores
+            the orphaned side branch — while Pi filters non-LLM custom entries
+            out of the prompt. Finally, the daemon deletes the wake turn's
+            unfinished SQLite rows and folds the pending alert events straight
+            into my incoming message, so VALIS answers my question and mentions
+            the finished task in one reply.
+          </p>
+
+          <h2>Permissions and sandboxing</h2>
+          <p>
+            The goal with security here is pushing as much safety as possible
+            into <strong>structural boundaries</strong> — read-only CLIs,
+            kernel sandboxes, and hard auth gates — so normal daily use needs
+            zero permission popups:
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 332" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Defense-in-depth security architecture covering public Cloudflare Access plus WebAuthn passkeys and local macOS Seatbelt sandboxes with a setuid ps broker">
+              <!-- Track 1: Public Web Zero-Trust -->
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11.5">track 1 · public web ingress</text>
+
+              <rect x="16" y="32" width="146" height="72" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="28" y="54" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Cloudflare Edge</text>
+              <text x="28" y="72" fill="var(--muted)" font-family="var(--code)" font-size="10">Access + Tunnel</text>
+              <text x="28" y="88" fill="var(--faint)" font-family="var(--code)" font-size="10">→ local cloudflared</text>
+
+              <line x1="162" y1="68" x2="184" y2="68" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M178 63 L185 68 L178 73" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="186" y="32" width="194" height="72" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="198" y="54" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12.5" font-weight="600">Origin JWT Verifier</text>
+              <text x="198" y="72" fill="var(--muted)" font-family="var(--code)" font-size="10">RS256 JWKS · email allowlist</text>
+              <text x="198" y="88" fill="var(--faint)" font-family="var(--code)" font-size="10">trusted-proxy peer check</text>
+
+              <line x1="380" y1="68" x2="402" y2="68" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M396 63 L403 68 L396 73" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="404" y="32" width="214" height="72" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="416" y="54" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12.5" font-weight="600">Passkey-Only Session</text>
+              <text x="416" y="72" fill="var(--muted)" font-family="var(--code)" font-size="10">passkey · 8h session cookie</text>
+              <text x="416" y="88" fill="var(--faint)" font-family="var(--code)" font-size="10">bearer off · CSRF Origin check</text>
+
+              <line x1="618" y1="68" x2="640" y2="68" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M634 63 L641 68 L634 73" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="642" y="32" width="162" height="72" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="654" y="54" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Audit + Alerts</text>
+              <text x="654" y="72" fill="var(--muted)" font-family="var(--code)" font-size="10">auth-audit.jsonl</text>
+              <text x="654" y="88" fill="var(--faint)" font-family="var(--sans)" font-size="11">iMessage on new device</text>
+
+              <!-- Divider -->
+              <line x1="16" y1="126" x2="804" y2="126" stroke="var(--hairline)" stroke-dasharray="3 3" />
+
+              <!-- Track 2: Local Tool & Sandbox Confinement -->
+              <text x="16" y="150" fill="var(--faint)" font-family="var(--code)" font-size="11.5">track 2 · local tool &amp; kernel confinement</text>
+
+              <rect x="16" y="162" width="218" height="152" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="28" y="184" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Context &amp; API Guards</text>
+              <text x="28" y="205" fill="var(--text)" font-family="var(--code)" font-size="11">Token-scoped roles</text>
+              <text x="28" y="221" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">Allowlisted tools · channel isolation</text>
+              <text x="28" y="242" fill="var(--text)" font-family="var(--code)" font-size="11">[UNTRUSTED EXTERNAL DATA]</text>
+              <text x="28" y="258" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">Mail, web, inbox, tasks, widgets</text>
+              <text x="28" y="279" fill="var(--text)" font-family="var(--code)" font-size="11">Structural caps</text>
+              <text x="28" y="295" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">No send/del · Banking read-only</text>
+
+              <line x1="234" y1="238" x2="262" y2="238" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M256 233 L263 238 L256 243" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <!-- Seatbelt box -->
+              <rect x="264" y="162" width="540" height="152" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="278" y="184" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13" font-weight="600">macOS Seatbelt (sandbox-exec · deny default)</text>
+              <text x="790" y="184" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="11">look + run_python</text>
+              <line x1="278" y1="194" x2="790" y2="194" stroke="var(--hairline)" />
+
+              <!-- Allowed column -->
+              <text x="278" y="214" fill="var(--text)" font-family="var(--code)" font-size="11" font-weight="600">allowed</text>
+              <text x="278" y="233" fill="var(--muted)" font-family="var(--sans)" font-size="12">• Read-only host inspection (look)</text>
+              <text x="278" y="251" fill="var(--muted)" font-family="var(--sans)" font-size="12">• Writes ONLY in ephemeral scratch</text>
+              <text x="278" y="269" fill="var(--muted)" font-family="var(--sans)" font-size="12">• Size &amp; file-count scratch caps</text>
+              <text x="278" y="287" fill="var(--text)" font-family="var(--code)" font-size="10.5">• Setuid ps via Unix-socket broker</text>
+
+              <!-- Vertical divider -->
+              <line x1="538" y1="202" x2="538" y2="304" stroke="var(--hairline)" />
+
+              <!-- Blocked column -->
+              <text x="552" y="214" fill="var(--text)" font-family="var(--code)" font-size="11" font-weight="600">blocked by kernel</text>
+              <text x="552" y="233" fill="var(--muted)" font-family="var(--sans)" font-size="12">• All TCP/UDP, DNS &amp; Mach IPC</text>
+              <text x="552" y="251" fill="var(--muted)" font-family="var(--sans)" font-size="12">• SSH keys, Keychains, browsers, .env*</text>
+              <text x="552" y="269" fill="var(--muted)" font-family="var(--sans)" font-size="12">• Daemon &amp; API tokens (via realpath)</text>
+              <text x="552" y="287" fill="var(--muted)" font-family="var(--sans)" font-size="12">• /dev/tty, external FIFOs, sudo/su</text>
+            </svg>
+            <figcaption>
+              Orange boxes are the hard enforcement gates: public browsers pass
+              both Cloudflare JWT verification and a WebAuthn passkey, while
+              local inspection and Python runs are kernel-confined.
+            </figcaption>
+          </figure>
+
+          <h3>Kernel-confined host inspection and Python</h3>
+          <p>
+            To let chat agents inspect logs and files on the Studio without
+            giving them a full shell, I wrote a <code>look</code> CLI. Trying
+            to parse shell commands with regexes into "safe" and "unsafe" is
+            notoriously easy to bypass with quoting, pipes, or subshells, so
+            <code>look</code> hands confinement to the macOS kernel via
+            <code>sandbox-exec</code> with a <code>deny default</code> profile.
+            All networking is cut off, writes are blocked outside a capped
+            scratch folder, and reads are denied for SSH keys, Keychains,
+            browser stores, shell histories, <code>.env</code> files, and API
+            tokens (canonicalized with <code>realpath</code> so symlinks and
+            case-insensitive APFS paths can't slip past the deny rules).
+          </p>
+          <p>
+            One quirk of macOS sandboxing is that <code>/bin/ps</code> is a
+            setuid-root binary, and Seatbelt refuses to start setuid programs
+            inside a sandbox. Simply poking a hole to let <code>/bin/ps</code>
+            run unsandboxed isn't safe either: it hands the sandboxed command's
+            environment variables straight to a root process, and on macOS
+            setting <code>MallocStackLoggingDirectory</code> is enough to make
+            a root binary write files into an arbitrary folder. Instead, before
+            launching the sandbox, <code>look</code> starts a small listener on
+            a local Unix socket outside the sandbox and puts a read-only
+            <code>ps</code> wrapper first on <code>PATH</code> inside it. When
+            a command runs <code>ps</code>, only the arguments cross the
+            socket; the unsandboxed parent runs the real <code>/bin/ps</code>
+            with a clean environment (just <code>PATH</code> and
+            <code>LANG</code>) and streams the output back.
+          </p>
+          <p>
+            Chat sessions also have a <code>run_python</code> tool for quick
+            data analysis, CSV crunching, or plotting charts on attached files.
+            It runs under the same no-network <code>sandbox-exec</code>
+            profile: writes are confined to an ephemeral scratch directory,
+            attached files are mounted under <code>./files/</code>, and
+            anything written to <code>./output/</code> is pulled straight back
+            into the chat.
+          </p>
+
+          <h3>Public web access</h3>
+          <p>
+            Normally everything stays inside Tailscale with zero open ports.
+            For reaching the web app from a browser outside Tailscale, traffic
+            comes in through a Cloudflare Tunnel behind Cloudflare Access, and
+            the daemon enforces two independent checks at the origin instead of
+            blindly trusting the edge. First, it verifies Cloudflare's Access
+            JWT signature locally against Cloudflare's public signing keys;
+            second, it requires a WebAuthn passkey session (once a passkey is
+            registered, static bearer tokens are disabled on the public
+            hostname). Mutations also check the request <code>Origin</code>
+            header, and any new-device login or burst of auth failures fires an
+            iMessage alert.
+          </p>
+
+          <h2>Running it day to day</h2>
+          <p>
+            Keeping a personal AI server alive across a Studio, laptop, and
+            phone mostly comes down to three scripts:
+          </p>
+          <ul>
+            <li>
+              <strong>Sync (<code>valis-sync</code>):</strong> GitHub
+              <code>origin/main</code> is the hub. Every five minutes a
+              LaunchAgent fast-forwards a clean mirror on both the Studio and
+              MacBook Pro and symlinks shared skills and CLIs into my coding
+              agents — so messy WIP in my working tree doesn't break live
+              daemons.
+            </li>
+            <li>
+              <strong>Deploys (<code>deploy.sh</code>):</strong> Exports a
+              clean archive of <code>origin/main</code> into a temp directory,
+              builds and installs onto my iPhone via <code>devicectl</code>,
+              installs a signed Release build to
+              <code>/Applications/VALIS.app</code> (so macOS Keychain doesn't
+              re-prompt on every rebuild), syncs the Studio's web mirror, and
+              reports back over <code>valis-agent</code>.
+            </li>
+            <li>
+              <strong>Backups (<code>valis-backup</code>):</strong> Takes
+              SQLite-safe snapshots via the <code>sqlite3</code> backup API and
+              runs encrypted, deduplicated <code>restic</code> backups to an
+              append-only repo on my media server and offsite to
+              Cloudflare&nbsp;R2. Reading protected folders on macOS requires
+              Full Disk Access, and granting that to <code>python3</code>
+              directly would give every Python script on the box access to
+              everything. Instead, a tiny signed C wrapper bound to my Apple
+              Team&nbsp;ID holds the permission, scrubs <code>PYTHON*</code>
+              environment variables, and will only execute the six hardcoded
+              backup subcommands.
+            </li>
+          </ul>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a href="/">← Luke Belliveau</a>
+          </nav>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <ul>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
+          <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
+        </ul>
+        <span>© 2026 Luke Belliveau</span>
+      </footer>
+    </div>
+  </body>
+</html>
