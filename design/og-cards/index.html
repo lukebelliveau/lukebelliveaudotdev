@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OG card prototypes — lukebelliveau.dev</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f2f2f0; color: #111; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1320px; margin: 0 auto; padding: 48px 32px 80px; }
+  h1 { font-family: "Charter", "Iowan Old Style", Georgia, serif; font-weight: 400; font-size: 34px; margin: 0 0 6px; letter-spacing: -0.015em; }
+  .dek { color: #555; font-size: 15px; margin: 0 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 36px; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.10); }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #333; }
+  figcaption b { font-weight: 600; }
+  figcaption span { display: block; color: #777; font-size: 13px; margin-top: 2px; }
+  figcaption a { color: #e05000; text-decoration: none; font-size: 13px; }
+  figcaption a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preview card prototypes</h1>
+  <p class="dek">1200 × 630 (1.91:1), current site tokens: Charter serif, white, #ff5c00 orange, hairline rules, mono metadata.</p>
+  <div class="grid">
+    <figure>
+      <img src="a-masthead.png" alt="Masthead card" />
+      <figcaption><b>A — Masthead (chosen).</b> Dark tokens, large serif name, tagline, url + avatar on the rule, no footer.
+        <span>Baked to site/images/og-image.png.</span>
+        <a href="a-masthead.html">a-masthead.html</a></figcaption>
+    </figure>
+    <figure>
+      <img src="b-homepage.png" alt="Homepage card" />
+      <figcaption><b>B — Homepage.</b> Literal miniature of the site header and “Hello, friend” intro.
+        <span>Most recognizable as the same site.</span>
+        <a href="b-homepage.html">b-homepage.html</a></figcaption>
+    </figure>
+    <figure>
+      <img src="c-pullquote.png" alt="Pull quote card" />
+      <figcaption><b>C — Pull quote.</b> Orange rule, serif statement pulled from the home page copy.
+        <span>Strongest editorial voice; no avatar.</span>
+        <a href="c-pullquote.html">c-pullquote.html</a></figcaption>
+    </figure>
+    <figure>
+      <img src="d-orange.png" alt="Orange field card" />
+      <figcaption><b>D — Orange field.</b> Full-bleed brand orange, white serif name, sans details.
+        <span>Pops hardest in the feed; bolder than the site itself.</span>
+        <a href="d-orange.html">d-orange.html</a></figcaption>
+    </figure>
+    <figure>
+      <img src="e-dark.png" alt="Dark homepage card" />
+      <figcaption><b>E — Dark.</b> Dark-mode version of B, using the site’s dark tokens.
+        <span>Use if you prefer the dark palette as the single card.</span>
+        <a href="e-dark.html">e-dark.html</a></figcaption>
+    </figure>
+  </div>
+</main>
+</body>
+</html>
