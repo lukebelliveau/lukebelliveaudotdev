@@ -172,7 +172,7 @@
       } else if (node.nodeType === 1) {
         var tag = node.tagName.toLowerCase();
         if (tag === "br") {
-          if (i < children.length - 1) out += " ";
+          out += "<br />";
           continue;
         }
         if (tag === "b" || tag === "strong") {
@@ -225,6 +225,8 @@
 
   function serializeBlock(el) {
     return serializeChildren(el)
+      .replace(/ *<br \/> */gi, "<br />")
+      .replace(/(?:<br \/>)+\s*$/i, "")
       .replace(/[\r\n\t]+/g, " ")
       .replace(/ {2,}/g, " ")
       .trim();
@@ -497,6 +499,55 @@
   }
 
   // --- Block splitting & merging ---
+
+  function hasContentAfter(node, block) {
+    var cur = node;
+    while (cur && cur !== block) {
+      var sib = cur.nextSibling;
+      while (sib) {
+        if (sib.nodeType === 3) {
+          if ((sib.nodeValue || "").replace(/\u200b/g, "") !== "") return true;
+        } else if (sib.nodeType === 1) {
+          return true;
+        }
+        sib = sib.nextSibling;
+      }
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function insertLineBreak(block) {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!block.contains(range.startContainer) || !block.contains(range.endContainer)) return;
+    if (!range.collapsed) {
+      range.deleteContents();
+    }
+
+    var br = document.createElement("br");
+    range.insertNode(br);
+
+    var caret = document.createRange();
+    caret.setStartAfter(br);
+    caret.collapse(true);
+
+    // A trailing <br> alone has no visible line for the caret, so keep the
+    // new line open with a zero-width space (stripped on serialize).
+    if (!hasContentAfter(br, block)) {
+      var zw = document.createTextNode("\u200b");
+      br.parentNode.insertBefore(zw, br.nextSibling);
+      caret.setStartAfter(zw);
+      caret.collapse(true);
+    }
+
+    sel.removeAllRanges();
+    sel.addRange(caret);
+    syncEmptyAttr(block);
+    markDirty(block);
+    hideToolbar();
+  }
 
   function splitBlock(block) {
     var sel = window.getSelection();
@@ -906,6 +957,7 @@
     ["⌘E or ⌘`", "Toggle inline code"],
     ["⌘K", "Add or edit link"],
     ["Enter", "Split paragraph or list item"],
+    ["Shift+Enter", "Insert line break"],
     ["Esc", "Exit current block"],
     ["⌘-click", "Open link while editing"],
   ];
@@ -1307,7 +1359,10 @@
 
     if (e.key === "Enter") {
       e.preventDefault();
-      if (e.shiftKey) return;
+      if (e.shiftKey) {
+        insertLineBreak(block);
+        return;
+      }
       if (isBodyParagraph(block) || block.tagName === "LI" || /^H[234]$/.test(block.tagName)) {
         splitBlock(block);
       }

@@ -349,7 +349,7 @@ class _InlineSanitizer(HTMLParser):
         tag = tag.lower()
         if tag in VOID_TAGS:
             if tag == "br" and self.drop_depth == 0:
-                self.elem_stack[-1].children.append(_TextNode(" "))
+                self.elem_stack[-1].children.append(_ElemNode(tag="br"))
             return
 
         if self.drop_depth > 0 or tag in ("script", "style"):
@@ -397,7 +397,7 @@ class _InlineSanitizer(HTMLParser):
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() == "br" and self.drop_depth == 0:
-            self.elem_stack[-1].children.append(_TextNode(" "))
+            self.elem_stack[-1].children.append(_ElemNode(tag="br"))
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
@@ -440,6 +440,9 @@ def _clean_tree(nodes: list[_Node], ancestor_tags: frozenset[str] = frozenset())
             else:
                 out.append(_TextNode(cleaned))
         else:
+            if node.tag == "br":
+                out.append(node)
+                continue
             children = _clean_tree(node.children, ancestor_tags | {node.tag})
             # Unwrap redundant nested formatting (e.g. <strong> inside <strong>).
             if node.tag in ("strong", "em", "code") and node.tag in ancestor_tags:
@@ -503,11 +506,29 @@ def _escape_text(text: str) -> str:
     return escaped.replace("\u00a0", "&nbsp;")
 
 
+def _strip_trailing_breaks(nodes: list[_Node]) -> list[_Node]:
+    while nodes and isinstance(nodes[-1], _ElemNode) and nodes[-1].tag == "br":
+        nodes.pop()
+    return nodes
+
+
+def _trim_around_breaks(nodes: list[_Node]) -> list[_Node]:
+    for i, node in enumerate(nodes):
+        if isinstance(node, _ElemNode) and node.tag == "br":
+            if i > 0 and isinstance(nodes[i - 1], _TextNode):
+                nodes[i - 1].text = nodes[i - 1].text.rstrip(" \u00a0")
+            if i + 1 < len(nodes) and isinstance(nodes[i + 1], _TextNode):
+                nodes[i + 1].text = nodes[i + 1].text.lstrip(" \u00a0")
+    return [n for n in nodes if not (isinstance(n, _TextNode) and n.text == "")]
+
+
 def _serialize_nodes(nodes: list[_Node]) -> str:
     parts: list[str] = []
     for node in nodes:
         if isinstance(node, _TextNode):
             parts.append(_escape_text(node.text))
+        elif node.tag == "br":
+            parts.append("<br />")
         else:
             attr_str = ""
             if node.attrs:
@@ -522,6 +543,8 @@ def sanitize_inline_html(raw_html: str) -> str:
     parser.feed(raw_html)
     parser.close()
     cleaned = _trim_tree_edges(_clean_tree(parser.root.children))
+    cleaned = _trim_around_breaks(cleaned)
+    cleaned = _trim_tree_edges(_strip_trailing_breaks(cleaned))
     return _serialize_nodes(cleaned).strip()
 
 
