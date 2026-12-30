@@ -194,7 +194,10 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin:
             o = urlsplit(origin)
-            if o.scheme != "http" or o.hostname not in ("127.0.0.1", "localhost"):
+            same_host = o.netloc.lower() == self.headers.get("Host", "").lower()
+            if o.scheme not in ("http", "https") or (
+                o.hostname not in ("127.0.0.1", "localhost") and not same_host
+            ):
                 self._send_json(403, {"error": "Disallowed Origin"})
                 return False
         return True
