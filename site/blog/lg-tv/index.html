@@ -52,9 +52,14 @@
         color: var(--muted);
       }
 
-      .prompt-block {
+      .prompt-wrap {
+        position: relative;
         margin: 1.25rem 0 1.75rem;
-        padding: 1.05rem 1.15rem;
+      }
+
+      .prompt-block {
+        margin: 0;
+        padding: 2.5rem 1.15rem 1.05rem;
         background: var(--surface);
         border: 1px solid var(--hairline);
         border-left: 2.5px solid var(--orange);
@@ -71,6 +76,25 @@
         font: inherit;
         white-space: inherit;
         overflow-wrap: inherit;
+      }
+
+      .copy-btn {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        padding: 0.25rem 0.55rem;
+        border: 1px solid var(--hairline);
+        border-radius: 3px;
+        background: var(--bg);
+        color: var(--muted);
+        font: 500 12px/1.4 var(--sans);
+        cursor: pointer;
+      }
+
+      .copy-btn:hover,
+      .copy-btn[data-copied="true"] {
+        color: var(--orange-ink);
+        border-color: var(--orange);
       }
 
       .benefits li {
@@ -123,11 +147,9 @@
       <main>
         <article>
           <header class="article-header">
-            <h1>Fixing my LG TV</h1>
+            <h1>Liberating my LG TV</h1>
             <p class="subtitle">
-              Rooting an LG C4 OLED with a coding agent, stripping LG's ads and
-              ACR telemetry, and replacing webOS Home with a single-file HTML
-              launcher.
+              Rooting my LG C4 OLED with Codex. Finally, my TV is mine.
             </p>
             <p class="meta">07 November 2026</p>
           </header>
@@ -180,33 +202,44 @@
 
           <p>
             If you have an LG webOS TV on your network and want a similar
-            setup, hand this prompt to your coding agent:
+            setup, hand this to your agent:
           </p>
 
-          <pre class="prompt-block"><code>I want to root my LG webOS TV on this network, remove LG's ads and tracking, and replace the default home screen with a minimal custom launcher. Work in phases and ask before making changes on the TV.
+          <div class="prompt-wrap">
+            <button class="copy-btn" type="button" aria-label="Copy prompt to clipboard">Copy</button>
+            <pre class="prompt-block"><code>I want to root my LG webOS TV on this network, remove LG's ads and tracking, and replace the default home screen with Glasshouse Home. Work in phases and ask before making changes on the TV.
 
 1. Recon first (read-only):
    - Find the LG TV on the local network and identify the exact model, webOS version, and firmware version.
    - Check whether that firmware is currently rootable (e.g. SlopBro on older webOS 10/11 builds, or current webosbrew root methods) and explain reversibility and risks before doing anything.
 
 2. Root and lock down access:
-   - Back up baseline TV identity, installed apps, and settings locally first.
+   - Back up baseline TV identity, installed apps, and settings locally first, and keep a one-command restore to stock Home.
    - Root the TV and install Homebrew Channel with firmware-update blocking enabled so updates do not wipe root.
    - Set up a dedicated SSH key, disable telnet, and never install LG Developer Mode while rooted (it can remove developer apps on boot).
-   - Before installing a third-party dashboard/launcher framework like Glasshouse, review its current release and verify the package checksum. Keep any web dashboard bound to 127.0.0.1 on the TV and access it only over an SSH tunnel.
+   - Install Glasshouse (https://github.com/rorygallagher2024/glasshouse): review its current release and verify the package checksum, then set Glasshouse Home as the launcher instead of building a custom one. Keep any web dashboard bound to 127.0.0.1 on the TV and access it only over an SSH tunnel.
 
 3. Strip ads and telemetry without breaking voice search:
    - Block LG ad and ACR hosts, turn off Live Plus, Viewing Information Agreements, live promotions, and diagnostic log uploads, turn on Limit Ad Tracking, and disable telemetry services (uploadd, rdxd, contentminer, remotelogger, nudge).
-   - Turn off hands-free far-field voice, but keep primary deliberate voice permission on so in-app YouTube microphone search still works. Verify voice search afterwards.
+   - Turn off hands-free far-field voice, but keep primary deliberate voice permission on so in-app YouTube microphone search still works. Verify voice search afterwards.</code></pre>
+          </div>
 
-4. Fix LG's worst defaults:
-   - Turn off LG's Game Dashboard hijack on HDMI inputs (other.enableQuickGame) so pressing Settings during a game opens normal Quick Settings without changing VRR, ALLM, G-Sync, or FreeSync.
-   - Replace the screensaver animation with a minimal custom QML handler that triggers normal standby after 10 minutes idle (leaving playback idle policies intact).
-
-5. Build a custom Grid Home launcher:
-   - Using Glasshouse's custom launcher API, build a single-file HTML/CSS/JS home screen: a 4-column captionless icon grid on the left, clock/date and stacked HDMI input buttons on the right, a light/dark mode toggle, and an in-launcher app editor synced to Glasshouse's layout.
-   - On the launcher page only (never whole-TV input settings), start in D-pad mode using webOSSystem/PalmSystem.setCursorHidden so Magic Remote motion does not hijack focus until the scroll wheel is spun, and snap back to D-pad mode on any arrow key or Home press.
-   - Preview and test it locally in a browser, then deploy with automatic backup, checksum verification, and a one-command restore to stock Home.</code></pre>
+          <h2>This will:</h2>
+          <ul class="benefits">
+            <li>
+              Root webOS, install Homebrew Channel, and block firmware updates
+              so root survives. Run
+              <a href="https://github.com/rorygallagher2024/glasshouse">Glasshouse</a>.
+            </li>
+            <li>
+              Strip LG's ads and telemetry (Live Plus, ACR hosts, viewing-data
+              agreements, telemetry daemons) while keeping voice search.
+            </li>
+            <li>
+              Backs up the stock setup before touching anything and includes a
+              one-command restore.
+            </li>
+          </ul>
 
           <h2>Why?</h2>
           <ul class="benefits">
@@ -233,12 +266,14 @@
               scrolling, Wii-style pointing, etc.
             </li>
             <li>
-              <strong>Settings button opens the Settings menu.</strong> LGTV
+              <strong>Settings button opens the Settings menu. </strong>LGTV
               has a ridiculous "Game Dashboard" feature where if you're
               running a game console and you press the settings button it will
               bring up a useless "Game Settings" menu that you have to click
-              through in order to get to the real normal settings menu. Now I
-              never have to see the Game Dashboard ever again.
+              through in order to get to the real normal settings menu. I
+              simply asked my agent to disable this, it found some
+              <code>other.enableQuickGame</code> setting, and now I never have
+              to see the Game Dashboard ever again.
             </li>
             <li>
               <strong>Control over power and screensaver settings.</strong>
@@ -267,5 +302,49 @@
         <span>© 2026 Luke Belliveau</span>
       </footer>
     </div>
+    <script>
+      (function () {
+        var btn = document.querySelector(".copy-btn");
+        if (!btn) return;
+        var pre = btn.parentElement.querySelector(".prompt-block");
+        if (!pre) return;
+        var label = btn.textContent;
+        var timer;
+        function done() {
+          btn.textContent = "Copied";
+          btn.dataset.copied = "true";
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.textContent = label;
+            btn.dataset.copied = "false";
+          }, 1600);
+        }
+        function fallback(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {}
+          ta.remove();
+          if (ok) done();
+        }
+        btn.addEventListener("click", function () {
+          var text = pre.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () {
+              fallback(text);
+            });
+          } else {
+            fallback(text);
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
