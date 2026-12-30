@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Struggle That I Used To Know - Luke Belliveau</title>
+    <meta
+      name="description"
+      content="A love letter to Factorio and the craft of programming: why the game hits like writing software, and what agentic coding is quietly taking away."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style id="site-css">:root{color-scheme:light dark;--bg:#ffffff;--surface:#f7f7f7;--hairline:#e5e5e5;--text:#111111;--muted:#555555;--faint:#767676;--orange:#ff5c00;--orange-ink:#e05000;--serif:"Charter","Iowan Old Style",ui-serif,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--col:40rem;--wide:54rem}@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#161616;--hairline:#262626;--text:#f3f3f3;--muted:#a0a0a0;--faint:#737373;--orange:#ff6a00;--orange-ink:#ff7a1a}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}::selection{background:var(--orange);color:#ffffff}body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.68 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.wrap{max-width:var(--col);margin:0 auto;padding:0 1.25rem}a{color:var(--text);text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:0.22em;text-decoration-color:var(--orange);transition:color 0.12s ease}a:hover{color:var(--orange-ink)}.label{color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5}.meta{color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 2rem;padding:2.25rem 0 1.2rem;border-bottom:1px solid var(--hairline);font-family:var(--sans);font-size:14px}.home{display:inline-flex;align-items:center;gap:0.6rem;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.01em;text-decoration:none}.home picture{display:block;flex:none}.home img{width:32px;height:32px;border-radius:50%;display:block}.home:hover{color:var(--text)}.site-header ul,.site-footer ul{display:flex;flex-wrap:wrap;gap:0.25rem 1.3rem;margin:0;padding:0;list-style:none}.site-header nav a,.site-footer a{color:var(--muted);text-decoration:none;padding-bottom:2px}.site-header nav a:hover,.site-footer a:hover{color:var(--orange-ink)}.site-header nav a[aria-current="page"]{color:var(--text);font-weight:500;border-bottom:2px solid var(--orange)}main{padding:3.5rem 0 3.75rem}.site-footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem 1.5rem;padding:1.75rem 0 3.25rem;border-top:1px solid var(--hairline);color:var(--faint);font-family:var(--sans);font-size:13.5px}h1,h2,h3,h4{color:var(--text);font-family:var(--serif);line-height:1.25}h1{margin:0 0 1.15rem;font-size:2.05rem;font-weight:400;letter-spacing:-0.015em}h2{margin:3.25rem 0 1rem;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}h3{margin:2rem 0 0.45rem;font-size:1.05rem;font-weight:600}h4{margin:1.75rem 0 0.45rem;font-size:1rem;font-weight:600}p,ul,ol,pre,blockquote,figure{margin:0 0 1.1rem}strong{color:var(--text);font-weight:600}hr{margin:3rem 0;border:0;border-top:1px solid var(--hairline)}img{max-width:100%;height:auto}ul.inline{display:flex;flex-wrap:wrap;gap:0.25rem 1.35rem;padding:0;list-style:none;font-family:var(--sans);font-size:14px}ul.links{margin-bottom:2rem}ul.links a{color:var(--text);text-decoration:none;border-bottom:1.5px solid var(--orange);padding-bottom:1px}ul.links a:hover{color:var(--orange-ink)}.history{margin:0 0 1.25rem;padding:0;list-style:none;font-family:var(--sans)}.history li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.1rem 1.25rem;padding:0.55rem 0;border-bottom:1px solid var(--hairline);line-height:1.4}.history li:first-child{padding-top:0}.history li:last-child{border-bottom:0}.history .role{color:var(--text);font-size:15px;font-weight:500}.history .org{grid-column:1;color:var(--muted);font-size:14px}.history .meta{grid-column:2;grid-row:1}blockquote{margin-left:0;padding-left:1.1rem;border-left:2px solid var(--hairline)}.quote{margin:0 0 2rem}.quote:last-of-type{margin-bottom:0}.quote blockquote{margin-bottom:0.45rem;font-size:17px;line-height:1.65}.quote blockquote p{margin:0}.quote figcaption{padding-left:1.1rem;font-family:var(--sans);font-size:13.5px;color:var(--muted)}.quote figcaption::before{content:"— "}.work{margin:0 0 2.75rem;padding-bottom:2.5rem;border-bottom:1px solid var(--hairline)}.work:last-of-type{border-bottom:0;padding-bottom:0}h1 + .work{margin-top:2.25rem}.work-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1rem;margin-bottom:0.65rem}.work-head h2{margin:0}.work .tech{margin:1rem 0 0;color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55}.small-work{margin:0;padding:0;list-style:none}.small-work li{margin-bottom:1.75rem}.small-work li:last-child{margin-bottom:0}.small-work h3{display:inline;margin:0}.small-work .meta{margin-left:0.6rem}.small-work p{margin:0.35rem 0 0;color:var(--muted);font-size:17px}.portrait{float:right;width:38%;max-width:14rem;margin:0.35rem 0 1.25rem 1.75rem}.portrait img,.photo img{display:block;border-radius:4px;border:1px solid var(--hairline)}.photo figcaption{margin-top:0.55rem}@media (max-width:34rem){.portrait{float:none;width:65%;margin:0 0 1.5rem}}.post-list{margin:0;padding:0;list-style:none}.post-list li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.15rem 1.5rem;padding:0.72rem 0;border-bottom:1px solid var(--hairline)}.post-list li:first-child{padding-top:0}.post-list li:last-child{border-bottom:0}.post-list .post-title{font-size:1.05rem;font-weight:500;text-decoration:none;color:var(--text)}.post-list .post-title:hover{color:var(--orange-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:0.2em;text-decoration-color:var(--orange)}.post-list .post-dek{grid-column:1 / -1;font-size:15.5px;line-height:1.55;color:var(--muted);margin:0.15rem 0 0.1rem}.subtitle{margin:-0.5rem 0 1.25rem;color:var(--muted);font-size:1.08rem;line-height:1.5}.article-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--hairline)}.article-header h1{font-size:2.15rem;line-height:1.18;margin-bottom:0.65rem}.article-header .subtitle{margin:0 0 0.9rem}.note{color:var(--muted);font-size:15px;font-style:italic}code{padding:0.08em 0.3em;border-radius:3px;background:var(--surface);font-family:var(--code);font-size:0.8em}pre{overflow-x:auto;padding:1rem;border-radius:4px;border:1px solid var(--hairline);background:var(--surface);font-family:var(--code);font-size:13.5px;line-height:1.55}pre code{padding:0;background:none;font-size:inherit}.breakout{margin:1.75rem 0}@media (min-width:60rem){.breakout{width:var(--wide);margin-left:calc((var(--col) - var(--wide)) / 2 - 1.25rem);max-width:calc(100vw - 3rem)}}.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.25rem 1.25rem 0.9rem}.plate svg{display:block;width:100%;height:auto}.plate figcaption{margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--hairline);font:400 13px/1.5 var(--sans);color:var(--muted)}.note-ref{font-family:var(--code);font-size:0.7em;vertical-align:super;line-height:0;color:var(--orange-ink);font-weight:600;margin-left:1px}.sidenote{display:block;margin:0.75rem 0 1.25rem;padding-left:0.85rem;border-left:2px solid var(--orange);font:400 13.5px/1.55 var(--sans);color:var(--muted)}.sidenote .sn-num{font-family:var(--code);font-size:11.5px;color:var(--orange-ink);font-weight:600;margin-right:0.35rem}@media (min-width:74rem){.article-page{max-width:58rem}.article-page .site-header,.article-page .site-footer,.article-page main{max-width:var(--col)}.article-page .breakout{width:55.5rem;margin-left:0}.sidenote{float:right;clear:right;width:14.5rem;margin:0.2rem -17.5rem 1rem 0;padding-left:0;border-left:0;font-size:13px;line-height:1.5}}.email{margin:1.75rem 0;font-size:1.35rem}.not-found h1{font-family:var(--code);font-size:1.5rem;font-weight:500}@media (max-width:36rem){body{font-size:17px}h1,.article-header h1{font-size:1.75rem}.post-list li{grid-template-columns:1fr}}</style>
+    <style>
+      .photo {
+        margin: 1.75rem 0;
+      }
+
+      .photo picture,
+      .photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .photo figcaption {
+        margin-top: 0.55rem;
+        font: 400 13px/1.5 var(--sans);
+        color: var(--muted);
+      }
+
+      .article-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 3.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .article-nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .article-nav a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--orange);
+      }
+    </style>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ceac64acfb8945dbabfb970b324b7b4f"}'></script><!-- End Cloudflare Web Analytics -->
+  </head>
+  <body>
+    <div class="wrap article-page">
+      <header class="site-header">
+        <a class="home" href="/"><picture><source srcset="/images/avatar.webp" type="image/webp" /><img src="/images/avatar.jpg" alt="" width="32" height="32" decoding="async" /></picture>Luke Belliveau</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/blog/" aria-current="page">Blog</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <article>
+          <header class="article-header">
+            <h1>The Struggle That I Used To Know</h1>
+            <p class="subtitle">
+              A Love Letter to Factorio &amp; the Craft of Programming
+            </p>
+            <p class="meta">11 March 2026</p>
+          </header>
+
+          <p>
+            You are an engineer. Your task is to build a complex system of
+            automated machines to achieve the goal state. This goal state is
+            clear, but you are faced with an open-ended path to get there. On
+            the way, you can expect to encounter a complex chain of
+            dependencies and gnarly refactors. Wherever you allow your creation
+            to rot and pollute, bugs will lurk — these bugs will show up to
+            break your system, and your focus. Ultimately, your ability to
+            architect a system designed in such a way that it scales and adapts
+            to new requirements will be your triumph or your downfall.
+          </p>
+
+          <p>
+            This is an experience I've had for many years as a software
+            engineer, and more recently during my first play through of my new
+            favorite video game, <a href="https://factorio.com/">Factorio</a>.
+            It struck me how much Factorio's game loop felt like programming —
+            or, at least the type of programming I used to do before LLMs came
+            along. I kind of forgot how much I missed it.
+          </p>
+
+          <h2 id="a-series-of-tubes">A Series of Tubes</h2>
+
+          <p>
+            For the uninitiated, Factorio is a video game about supply chains
+            and automation. Playing as a lone spacefaring engineer, the game
+            opens with a crash landing onto a desolate planet. Starting with
+            nothing but some ship wreckage, your task is to gather enough
+            resources and scale your automation such that you're able to build
+            a rocket to launch yourself back into space.
+          </p>
+
+          <figure class="photo breakout">
+            <picture>
+              <source srcset="/blog/the-struggle-that-i-used-to-know/opening.webp" type="image/webp" />
+              <img
+                src="/blog/the-struggle-that-i-used-to-know/opening.jpg"
+                alt="Factorio opening scene: a crashed yellow spaceship wreckage on a desert planet with the engineer standing beside it"
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+          </figure>
+
+          <p>
+            It is remarkable how far your singleton civilization comes along
+            before you are able to actually launch off of the planet. The first
+            hour of the game is spent slowly digging up rocks by hand until you
+            have enough resources to craft some simple machines. Then, you
+            spend another hour manually running resources between these machines
+            until those machines have enough resources to create more machines
+            which will then facilitate automation between all of your new
+            machines. In time, the whole job becomes building systems that feed
+            other systems: a massive series of inputs and outputs. You realize
+            that your goal is not so much "build a spacecraft" as it is "build a
+            massive system that will eventually facilitate the automated
+            production of spacecraft".
+          </p>
+
+          <figure class="photo breakout">
+            <picture>
+              <source srcset="/blog/the-struggle-that-i-used-to-know/rocket.webp" type="image/webp" />
+              <img
+                src="/blog/the-struggle-that-i-used-to-know/rocket.jpg"
+                alt="Two rocket silos glowing orange in the middle of a Factorio base surrounded by assemblers, conveyor belts, and power lines"
+                width="1600"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </figure>
+
+          <h2 id="spaghetti-world">Spaghetti World</h2>
+
+          <p>
+            Factorio has a gripping sense of "learn-by-doing". My first attempt
+            stumbling through the tech tree was a frustrating and familiar
+            experience:
+          </p>
+
+          <p>
+            <em>
+              "OK, next I'll need to start making batteries. In order to make
+              batteries, I'll need to produce sulfuric acid. And sulfuric acid
+              will require me to make sulfur. In order to make sulfur, I'll need
+              to connect a water pipe to my chemical plant — shit! I need my
+              battery plant on the right side of my base, and all of my water
+              pipes are on the left! This brittle design does not accommodate
+              our new requirements, and we're going to need to refactor."
+            </em>
+          </p>
+
+          <p>
+            Debugging production lines in Factorio provides a familiarly
+            arduous but rewarding experience:
+          </p>
+
+          <p>
+            <em>
+              "Production of our Logistic Science Packs has halted. These packs
+              require Inserters, which require Circuits, which require Copper
+              Wire, which require Copper Plates, which require Copper Ore."
+            </em>
+          </p>
+
+          <p>
+            <em>
+              "I'll binary search through this production line to find the
+              source of the error: if Copper Wire production is faulty, we must
+              have an issue with our Copper Plates. Otherwise, the issue lies
+              with our Circuit or Inserter production."
+            </em>
+          </p>
+
+          <p>
+            These "frustrating" and "arduous" experiences describe the entire
+            gameplay loop. Factorio feels like a way to simulate the most
+            stressful and rewarding parts of programming without having to write
+            a line of code. Factorio's equivalent of "spaghetti code" even
+            looks like spaghetti, with disordered belts flowing every which way
+            such that you're afraid to change anything because you don't know
+            what effect it will have.
+          </p>
+
+          <figure class="photo breakout">
+            <picture>
+              <source srcset="/blog/the-struggle-that-i-used-to-know/spaghetti.webp" type="image/webp" />
+              <img
+                src="/blog/the-struggle-that-i-used-to-know/spaghetti.jpg"
+                alt="A dense, tangled Factorio factory floor with conveyor belts winding between rows of assemblers and inserters"
+                width="1550"
+                height="490"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </figure>
+
+          <h3 id="production-code-without-production-knowledge">
+            Production Code Without Production Knowledge
+          </h3>
+
+          <p>
+            There was something ironic about the way I placed my laptop on the
+            table in front of the couch, so I could passively observe my coding
+            agent complete software tasks while I actively expanded my Factorio
+            base on the larger television screen behind it. Liberated by my
+            coding agent from one form of delightful grunt work, I was now free
+            to focus on another.
+          </p>
+
+          <p>
+            Coding and Factorio feel different, in a way that they used to feel
+            the same. All of the code I've committed in the last two years is
+            like all the other code I've written in the past, in that I can
+            still explain it line-by-line and modify it at will. However most
+            of it is in languages I have never handwritten myself before, and if
+            I were to participate in a whiteboarding test with these languages
+            then I would fail. It's been a while since I've felt the pride of
+            managing a sticky architecture clash with an elegant function.
+            That's because I haven't handwritten a function in years.
+          </p>
+
+          <p>
+            In theory, it is easy to see the benefits of this intelligence.
+            Thankfully it is also awesome in practice. Hop on Twitter to see
+            thousands of devs and non-devs agreeing that "agentic coding" is a
+            fucking blast. I got annoyed with my workout tracking app last week
+            so I asked Claude to make me a replacement. It took 25 minutes to
+            write the code and push a build straight to my phone. Who doesn't
+            love that? But extending this analogy to Factorio is ridiculous:
+            "I've been having so much fun playing Factorio with my LLM, it
+            built a rocket ship in 25 minutes and I didn't have to lift a
+            finger!".
+          </p>
+
+          <p>
+            What gives? Why is "Agentic coding" a thrill, but "Watching a robot
+            speedrun Factorio" is not even close to anything I might consider
+            enjoyable? It's tempting to fall back to arguments about "value
+            creation" or "nobody is getting paid $500k/yr to play Factorio",
+            but I sense something deeper here.
+          </p>
+
+          <p>
+            I really do love the experience of being a programmer in the LLM
+            age, but there's an old thing that's slipping away. I want to name
+            what this thing is, before I forget... for a couple of years it
+            actually did slip away from me, unnamed, until Factorio appeared in
+            my life and reminded me what I'd been missing. Factorio's been
+            giving me a hit of something that I've been weaned off of,
+            unknowingly, since GitHub Copilot showed up around Halloween 2021.
+          </p>
+
+          <p>
+            Factorio provides something that programming decreasingly does:
+            <strong>a necessary unity between your recognition and production
+            knowledge of the system you are building.</strong> This joyful
+            process of improving both of these forms of knowledge
+            hand-over-hand, each improving the other: <em>this</em> is the value
+            provided to the Factorio player.
+          </p>
+
+          <p>
+            Eric S. Raymond put it well in
+            <a href="https://x.com/esrtweet/status/2026153714948489587">this tweet</a>,
+            where he anticipates a separation in the tasks of writing and
+            understanding code:
+          </p>
+
+          <figure class="quote">
+            <blockquote>
+              <p>
+                "People who study how human beings learn human languages make
+                a distinction between recognition knowledge and production
+                knowledge. This is especially true of vocabulary; most people
+                recognize and understand many more words than they use in their
+                own speech. In the past, nobody has applied this distinction to
+                programming languages. But I think it's about to become a
+                rather important one ... LLMs are, among other things, a
+                technological wedge that bifurcates the skill of writing code
+                from the skill of understanding code."
+              </p>
+            </blockquote>
+            <figcaption>Eric S. Raymond</figcaption>
+          </figure>
+
+          <p>
+            The unity of recognition and production knowledge in software
+            development is slowly slipping away.
+          </p>
+
+          <h2 id="its-not-rocket-science">It's Not Rocket Science</h2>
+
+          <p>
+            I caught up with an old colleague recently who has been playing
+            Factorio for a few years. I told him I almost got to the rocket
+            ship on my first try. He responded that he's played multiple worlds
+            and even has a multiplayer server going with some friends ... but
+            he's yet to ever launch a rocket and complete the game!
+          </p>
+
+          <p>
+            Anybody working in software has heard the mantra, "Just Ship It!"
+            The Factorio community has a mantra, too: "The Factory Must Grow".
+            Note that the mantra is not "Build The Rocketship!" — in some cases,
+            the destination isn't necessarily the whole point. We still love a
+            good journey.
+          </p>
+
+          <p>
+            And I still have an itch to learn a system well, by the process of
+            fighting against it until I understand it deeply. To scratch that
+            itch these days, I can do things like spend 60 hours learning about
+            the minutiae of Factorio's tech tree and then write an essay about
+            how it made me feel. The Factory Must Grow.
+          </p>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a href="/blog/">← Blog</a>
+          </nav>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <ul>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
+          <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
+        </ul>
+        <span>© 2026 Luke Belliveau</span>
+      </footer>
+    </div>
+  </body>
+</html>
