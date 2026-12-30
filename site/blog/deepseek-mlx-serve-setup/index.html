@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe: fast DeepSeek-V4.1-Flash on Apple Silicon with mlx-serve - Luke Belliveau</title>
+    <meta
+      name="description"
+      content="Step-by-step build, launch flags, environment variables, and log checks for running DeepSeek-V4.1-Flash on Apple Silicon with patched mlx-serve at real temp=1.0, top-p=0.95 settings."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style id="site-css">:root{color-scheme:light dark;--bg:#ffffff;--surface:#f7f7f7;--hairline:#e5e5e5;--text:#111111;--muted:#555555;--faint:#767676;--orange:#ff5c00;--orange-ink:#e05000;--serif:"Charter","Iowan Old Style",ui-serif,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--col:40rem;--wide:54rem}@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#161616;--hairline:#262626;--text:#f3f3f3;--muted:#a0a0a0;--faint:#737373;--orange:#ff6a00;--orange-ink:#ff7a1a}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}::selection{background:var(--orange);color:#ffffff}body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.68 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.wrap{max-width:var(--col);margin:0 auto;padding:0 1.25rem}a{color:var(--text);text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:0.22em;text-decoration-color:var(--orange);transition:color 0.12s ease}a:hover{color:var(--orange-ink)}.label{color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5}.meta{color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 2rem;padding:2.25rem 0 1.2rem;border-bottom:1px solid var(--hairline);font-family:var(--sans);font-size:14px}.home{display:inline-flex;align-items:center;gap:0.6rem;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.01em;text-decoration:none}.home picture{display:block;flex:none}.home img{width:32px;height:32px;border-radius:50%;display:block}.home:hover{color:var(--text)}.site-header ul,.site-footer ul{display:flex;flex-wrap:wrap;gap:0.25rem 1.3rem;margin:0;padding:0;list-style:none}.site-header nav a,.site-footer a{color:var(--muted);text-decoration:none;padding-bottom:2px}.site-header nav a:hover,.site-footer a:hover{color:var(--orange-ink)}.site-header nav a[aria-current="page"]{color:var(--text);font-weight:500;border-bottom:2px solid var(--orange)}main{padding:3.5rem 0 3.75rem}.site-footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem 1.5rem;padding:1.75rem 0 3.25rem;border-top:1px solid var(--hairline);color:var(--faint);font-family:var(--sans);font-size:13.5px}h1,h2,h3,h4{color:var(--text);font-family:var(--serif);line-height:1.25}h1{margin:0 0 1.15rem;font-size:2.05rem;font-weight:400;letter-spacing:-0.015em}h2{margin:3.25rem 0 1rem;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}h3{margin:2rem 0 0.45rem;font-size:1.05rem;font-weight:600}h4{margin:1.75rem 0 0.45rem;font-size:1rem;font-weight:600}p,ul,ol,pre,blockquote,figure{margin:0 0 1.1rem}strong{color:var(--text);font-weight:600}hr{margin:3rem 0;border:0;border-top:1px solid var(--hairline)}img{max-width:100%;height:auto}ul.inline{display:flex;flex-wrap:wrap;gap:0.25rem 1.35rem;padding:0;list-style:none;font-family:var(--sans);font-size:14px}ul.links{margin-bottom:2rem}ul.links a{color:var(--text);text-decoration:none;border-bottom:1.5px solid var(--orange);padding-bottom:1px}ul.links a:hover{color:var(--orange-ink)}.history{margin:0 0 1.25rem;padding:0;list-style:none;font-family:var(--sans)}.history li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.1rem 1.25rem;padding:0.55rem 0;border-bottom:1px solid var(--hairline);line-height:1.4}.history li:first-child{padding-top:0}.history li:last-child{border-bottom:0}.history .role{color:var(--text);font-size:15px;font-weight:500}.history .org{grid-column:1;color:var(--muted);font-size:14px}.history .meta{grid-column:2;grid-row:1}blockquote{margin-left:0;padding-left:1.1rem;border-left:2px solid var(--hairline)}.quote{margin:0 0 2rem}.quote:last-of-type{margin-bottom:0}.quote blockquote{margin-bottom:0.45rem;font-size:17px;line-height:1.65}.quote blockquote p{margin:0}.quote figcaption{padding-left:1.1rem;font-family:var(--sans);font-size:13.5px;color:var(--muted)}.quote figcaption::before{content:"— "}.work{margin:0 0 2.75rem;padding-bottom:2.5rem;border-bottom:1px solid var(--hairline)}.work:last-of-type{border-bottom:0;padding-bottom:0}h1 + .work{margin-top:2.25rem}.work-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1rem;margin-bottom:0.65rem}.work-head h2{margin:0}.work .tech{margin:1rem 0 0;color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55}.small-work{margin:0;padding:0;list-style:none}.small-work li{margin-bottom:1.75rem}.small-work li:last-child{margin-bottom:0}.small-work h3{display:inline;margin:0}.small-work .meta{margin-left:0.6rem}.small-work p{margin:0.35rem 0 0;color:var(--muted);font-size:17px}.portrait{float:right;width:38%;max-width:14rem;margin:0.35rem 0 1.25rem 1.75rem}.portrait img,.photo img{display:block;border-radius:4px;border:1px solid var(--hairline)}.photo figcaption{margin-top:0.55rem}@media (max-width:34rem){.portrait{float:none;width:65%;margin:0 0 1.5rem}}.post-list{margin:0;padding:0;list-style:none}.post-list li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.15rem 1.5rem;padding:0.72rem 0;border-bottom:1px solid var(--hairline)}.post-list li:first-child{padding-top:0}.post-list li:last-child{border-bottom:0}.post-list .post-title{font-size:1.05rem;font-weight:500;text-decoration:none;color:var(--text)}.post-list .post-title:hover{color:var(--orange-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:0.2em;text-decoration-color:var(--orange)}.post-list .post-dek{grid-column:1 / -1;font-size:15.5px;line-height:1.55;color:var(--muted);margin:0.15rem 0 0.1rem}.subtitle{margin:-0.5rem 0 1.25rem;color:var(--muted);font-size:1.08rem;line-height:1.5}.article-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--hairline)}.article-header h1{font-size:2.15rem;line-height:1.18;margin-bottom:0.65rem}.article-header .subtitle{margin:0 0 0.9rem}.note{color:var(--muted);font-size:15px;font-style:italic}code{padding:0.08em 0.3em;border-radius:3px;background:var(--surface);font-family:var(--code);font-size:0.8em}pre{overflow-x:auto;padding:1rem;border-radius:4px;border:1px solid var(--hairline);background:var(--surface);font-family:var(--code);font-size:13.5px;line-height:1.55}pre code{padding:0;background:none;font-size:inherit}.breakout{margin:1.75rem 0}@media (min-width:60rem){.breakout{width:var(--wide);margin-left:calc((var(--col) - var(--wide)) / 2 - 1.25rem);max-width:calc(100vw - 3rem)}}.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.25rem 1.25rem 0.9rem}.plate svg{display:block;width:100%;height:auto}.plate figcaption{margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--hairline);font:400 13px/1.5 var(--sans);color:var(--muted)}.note-ref{font-family:var(--code);font-size:0.7em;vertical-align:super;line-height:0;color:var(--orange-ink);font-weight:600;margin-left:1px}.sidenote{display:block;margin:0.75rem 0 1.25rem;padding-left:0.85rem;border-left:2px solid var(--orange);font:400 13.5px/1.55 var(--sans);color:var(--muted)}.sidenote .sn-num{font-family:var(--code);font-size:11.5px;color:var(--orange-ink);font-weight:600;margin-right:0.35rem}@media (min-width:74rem){.article-page{max-width:58rem}.article-page .site-header,.article-page .site-footer,.article-page main{max-width:var(--col)}.article-page .breakout{width:55.5rem;margin-left:0}.sidenote{float:right;clear:right;width:14.5rem;margin:0.2rem -17.5rem 1rem 0;padding-left:0;border-left:0;font-size:13px;line-height:1.5}}.email{margin:1.75rem 0;font-size:1.35rem}.not-found h1{font-family:var(--code);font-size:1.5rem;font-weight:500}@media (max-width:36rem){body{font-size:17px}h1,.article-header h1{font-size:1.75rem}.post-list li{grid-template-columns:1fr}}</style>
+    <style>
+      code {
+        overflow-wrap: anywhere;
+      }
+
+      .breakout {
+        clear: right;
+      }
+
+      .code-wrap {
+        position: relative;
+        margin: 1.15rem 0 1.5rem;
+      }
+
+      .code-wrap .code-block {
+        margin: 0;
+        padding-right: 4.5rem;
+      }
+
+      .code-copy {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        appearance: none;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-radius: 3px;
+        padding: 0.22rem 0.55rem;
+        font: 500 11.5px/1.3 var(--code);
+        color: var(--muted);
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      }
+
+      .code-copy:hover {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+
+      .code-copy.copied {
+        border-color: var(--orange);
+        color: var(--orange-ink);
+      }
+
+      .code-copy[hidden] {
+        display: none;
+      }
+
+      .code-block {
+        margin: 1.15rem 0 1.5rem;
+        padding: 0.9rem 1.05rem;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 4px;
+        overflow-x: auto;
+        font: 400 12.5px/1.55 var(--code);
+        color: var(--text);
+      }
+
+      .code-block code {
+        background: none;
+        padding: 0;
+        font: inherit;
+        overflow-wrap: normal;
+        white-space: pre;
+      }
+
+      .matrix-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .matrix {
+        width: 100%;
+        border-collapse: collapse;
+        font: 400 13.5px/1.45 var(--sans);
+      }
+
+      .matrix th,
+      .matrix td {
+        padding: 0.52rem 0.65rem;
+        border-bottom: 1px solid var(--hairline);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .matrix thead th {
+        font-family: var(--code);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        border-bottom-width: 1.5px;
+        white-space: nowrap;
+      }
+
+      .matrix tbody tr:last-child th,
+      .matrix tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .matrix tbody th {
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      .matrix tbody th code {
+        white-space: nowrap;
+        font-size: 11.5px;
+      }
+
+      .matrix td {
+        color: var(--muted);
+        font-family: var(--code);
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+
+      .matrix td.note-col {
+        font-family: var(--sans);
+        font-size: 13px;
+        white-space: normal;
+      }
+
+      .article-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 3.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .article-nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .article-nav a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--orange);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap article-page">
+      <header class="site-header">
+        <a class="home" href="/"><picture><source srcset="/images/avatar.webp" type="image/webp" /><img src="/images/avatar.jpg" alt="" width="32" height="32" decoding="async" /></picture>Luke Belliveau</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/blog/" aria-current="page">Blog</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <article>
+          <header class="article-header">
+            <h1>Recipe: fast DeepSeek-V4.1-Flash on Apple Silicon with mlx-serve</h1>
+            <p class="subtitle">
+              Averaging 100 tok/s with DeepSeek-V4.1-Flash at real
+              daily-driver settings (temp=1.0, top-p=0.95).
+            </p>
+            <p class="meta">23 December 2026</p>
+          </header>
+
+          <p class="note">
+            <strong>Disclaimer:</strong> Written by Gemini Neon. I'll hopefully
+            clean this one up later but it's more of a practical guide so I'm
+            less shy about slopcannoning it out early.
+          </p>
+          <p>
+            This is the quick setup companion to
+            <a href="/blog/faster-local-deepseek/">Running DeepSeek-V4.1-Flash
+            faster on Apple Silicon</a>. Follow this guide to set up your
+            512GB Mac Studio with DeepSeek the way I did.
+          </p>
+
+          <h2>Requirements &amp; expected speeds</h2>
+          <ul>
+            <li>
+              <strong>Hardware:</strong> Apple Silicon Mac on macOS 26.2+ with
+              enough unified memory for ~310&nbsp;GB of active weights (the
+              full <code>DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp</code>
+              checkpoint is 512&nbsp;GB on disk, with 203&nbsp;GB of Engram
+              lookup tables cached behind an LRU) plus KV and prefix caches.
+              The flags below are tuned for a 512&nbsp;GB M5&nbsp;Ultra Mac
+              Studio (1M context window, 48&nbsp;GB RAM prefix cache,
+              32&nbsp;GB Engram LRU). Scale down <code>--ctx-size</code>,
+              <code>--prefix-cache-mem</code>, and
+              <code>MLX_SERVE_DSV41_ENGRAM_LRU_MB</code> on smaller machines.
+            </li>
+            <li>
+              <strong>Without compiling from source:</strong> stock
+              <code>mlx-serve 27.1.1</code> with <code>--dspark</code> and
+              <code>MLX_SERVE_KEYED_SAMPLING=1</code> already moves solo coding
+              from ~55&nbsp;tok/s (plain 1-token decode) to ~80–85&nbsp;tok/s.
+            </li>
+            <li>
+              <strong>With the patched build below:</strong>
+              <strong>100.1&nbsp;tok/s</strong> solo coding median,
+              <strong>~78&nbsp;tok/s</strong> on open-ended prose, and
+              <strong>60–65&nbsp;tok/s per chat</strong> with 2 chats running
+              at once (89.1&nbsp;tok/s solo / 65.1&nbsp;tok/s at 2 chats on an
+              isolated 4-workload suite).
+            </li>
+          </ul>
+
+          <h2>1. Clone, patch, and build mlx-serve</h2>
+          <p>
+            Start from upstream <code>ddalcu/mlx-serve</code> commit
+            <code>7bcbc38</code> (<code>v27.1.1</code>, pinned to
+            <code>MLX 0.33.0</code>) and apply the
+            <a href="https://gist.github.com/lukebelliveau/f9f4ef566aae97ebe2dbad1d973fcbcf">coupled-DSpark patch</a>.
+          </p>
+
+          <div class="code-wrap">
+            <button type="button" class="code-copy" hidden>Copy</button>
+            <pre class="code-block"><code>git clone https://github.com/ddalcu/mlx-serve.git
+cd mlx-serve
+git checkout 7bcbc38
+git submodule update --init
+
+# Apply the coupled-DSpark + Metal kernel patch
+curl -fsSL https://gist.githubusercontent.com/lukebelliveau/f9f4ef566aae97ebe2dbad1d973fcbcf/raw/v2711-dspark-fused-coupled-gumbel.patch | git apply
+
+# Install build deps and pinned toolchains (Zig 0.17.1 + libllama + MLX 0.33.0)
+brew bundle install --file=Brewfile
+./scripts/fetch-zig.sh
+./scripts/fetch-llama.sh
+./scripts/build-mlx.sh
+
+# Build ReleaseFast (NEVER bare `zig build` — Debug is 2–4x slower)
+.zig-toolchain/zig build -Doptimize=ReleaseFast</code></pre>
+          </div>
+
+          <p>
+            Build notes: use the pinned Zig 0.17.1 from
+            <code>./scripts/fetch-zig.sh</code> (Zig 0.17.0 miscompiles Apple
+            Silicon release builds), and always pass
+            <code>-Doptimize=ReleaseFast</code>. The binary lands at
+            <code>./zig-out/bin/mlx-serve</code>. If you move it to another
+            directory or Mac, keep <code>libmlx.dylib</code>,
+            <code>libmlxc.dylib</code>, <code>libjaccl.dylib</code>, and
+            <code>mlx.metallib</code> alongside it.
+          </p>
+
+          <h2>2. Launch the server</h2>
+          <p>
+            Export the environment variables and point <code>mlx-serve</code>
+            at your local
+            <code>DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp</code> directory:
+          </p>
+
+          <div class="code-wrap">
+            <button type="button" class="code-copy" hidden>Copy</button>
+            <pre class="code-block"><code>export MLX_SERVE_CACHE_LIMIT=25769803776
+export MLX_SERVE_KEYED_SAMPLING=1
+export MLX_SERVE_KEYED_FAST=1
+export MLX_SERVE_DSV41_KEYED_DRAFT=1
+export MLX_SERVE_DSV41_KEYED_DRAFT_FUSED=unfiltered
+export MLX_SERVE_DSV41_KEYED_DRAFT_TEMP_SCALE=0.80
+export MLX_SERVE_DSV41_KEYED_DRAFT_MIN_P=0.0
+export MLX_SERVE_DSV41_STAGE_FUSED=1
+export MLX_SERVE_DSV41_BATCH_FUSED=1
+export MLX_SERVE_DSV41_FP4_MOE_MAX_ROWS=24
+export MLX_SERVE_DSV41_STOCH_SYNC=1
+export MLX_SERVE_DSV41_HEAD8=1
+export MLX_SERVE_DSV41_COPY_MAX_DRAFTS=8
+export MLX_SERVE_DSV41_ENGRAM_LRU_MB=32768
+export MLX_SERVE_DSPARK_BACKOFF_ALPHA=0.10
+export MLX_SERVE_DSPARK_BACKOFF_MAX_PERIOD=0
+export MLX_SERVE_DSPARK_GROUP_ROW_MS=2.5
+
+./zig-out/bin/mlx-serve \
+  --model /path/to/DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp \
+  --serve --host 127.0.0.1 --port 18091 \
+  --dspark --no-drafter --no-pld --no-plugins \
+  --max-resident-models 1 --max-concurrent 16 --warmup-full \
+  --ctx-size 1048576 --prefill-chunk 11264 --prefill-decode-share 0.25 \
+  --prefix-cache-mem 48GB --prefix-cache-disk 50GB --prefix-cache-entries 1024 \
+  --temp 1 --top-p 0.95 --metrics</code></pre>
+          </div>
+
+          <p>
+            Key CLI flags:
+          </p>
+          <ul>
+            <li>
+              <code>--dspark --no-drafter --no-pld</code>: enables DeepSeek's
+              built-in 3-layer DSpark draft head and prevents an external
+              drafter or prompt-lookup decoder from overriding it.
+            </li>
+            <li>
+              <code>--warmup-full</code>: compiles all Metal pipelines
+              (including <code>B=2</code> and <code>B=4</code> batched kernels)
+              at startup so the first request doesn't stall.
+            </li>
+            <li>
+              <code>--prefill-decode-share 0.25</code>: keeps long prompt
+              prefills from stalling active streaming replies under
+              concurrency.
+            </li>
+            <li>
+              <strong>Auth:</strong> if you expose the server beyond loopback
+              (e.g. over Tailscale), add
+              <code>--api-key-env YOUR_API_KEY_ENV --api-key-strict</code>.
+            </li>
+          </ul>
+
+          <h2>3. Environment variable reference</h2>
+
+          <figure class="breakout plate">
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th>environment variable</th>
+                    <th>value</th>
+                    <th>what it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><code>MLX_SERVE_KEYED_SAMPLING</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Enables shared-hash verification (already in stock <code>mlx-serve</code>)</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_KEYED_FAST</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Spreads verification across 32 GPU threadgroups instead of 1</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_KEYED_DRAFT</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Feeds the same shared hash into DeepSeek's draft module</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_KEYED_DRAFT_FUSED</code></th>
+                    <td><code>unfiltered</code></td>
+                    <td class="note-col">Runs the 6-launch fused draft pass without draft-side <code>top-p</code></td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_KEYED_DRAFT_TEMP_SCALE</code></th>
+                    <td><code>0.80</code></td>
+                    <td class="note-col">Scales draft temperature to 80% to mimic the main model's <code>top-p=0.95</code></td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_KEYED_DRAFT_MIN_P</code></th>
+                    <td><code>0.0</code></td>
+                    <td class="note-col">Disables draft <code>min_p</code> filtering so the 6-launch pass stays fused</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_STAGE_FUSED</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Enables fused Metal kernels for 4-bit MXFP4 draft layers (~1&nbsp;ms faster/round)</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_BATCH_FUSED</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Enables fused batched decode kernels on a single Mac</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_FP4_MOE_MAX_ROWS</code></th>
+                    <td><code>24</code></td>
+                    <td class="note-col">Raises the fast-path 4-bit MoE batch cap from 6 to 24 rows for concurrent chats</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_STOCH_SYNC</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Overlaps CPU and GPU work asynchronously during sampled verify rounds</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_HEAD8</code></th>
+                    <td><code>1</code></td>
+                    <td class="note-col">Uses an 8-bit output head instead of 16-bit, halving final-projection bandwidth (stock default)</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_COPY_MAX_DRAFTS</code></th>
+                    <td><code>8</code></td>
+                    <td class="note-col">Allows up to 8 copy-drafted tokens when repeating prompt code</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSV41_ENGRAM_LRU_MB</code></th>
+                    <td><code>32768</code></td>
+                    <td class="note-col">Allocates 32&nbsp;GB of RAM to cache DeepSeek's Engram lookup tables</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSPARK_BACKOFF_ALPHA</code></th>
+                    <td><code>0.10</code></td>
+                    <td class="note-col">Smooths backoff EWMA; pair with <code>MAX_PERIOD=0</code> to prevent prose backoff</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_DSPARK_GROUP_ROW_MS</code></th>
+                    <td><code>2.5</code></td>
+                    <td class="note-col">Sets the batched-draft cost estimate so concurrent chats keep drafting</td>
+                  </tr>
+                  <tr>
+                    <th><code>MLX_SERVE_CACHE_LIMIT</code></th>
+                    <td><code>25769803776</code></td>
+                    <td class="note-col">Caps MLX's allocator cache at 24&nbsp;GB</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption>
+              Production environment configuration for patched
+              <code>mlx-serve 27.1.1</code> on a 512&nbsp;GB M5&nbsp;Ultra.
+            </figcaption>
+          </figure>
+
+          <h2>4. Verify it's working</h2>
+          <p>
+            Don't smoke-test at <code>temperature=0</code> — greedy decoding
+            hides all of these changes. Send an open-ended prose/reasoning
+            prompt and a 2-stream concurrent test at
+            <code>temperature=1.0, top_p=0.95</code>, then check four fields in
+            <code>server.log</code>:
+          </p>
+          <ul>
+            <li>
+              <strong><code>plain_ticks</code> and <code>group_plain</code>:</strong>
+              should stay at or near <strong>0</strong>. Single-stream skips of
+              4–5% or batched skips above 35% mean coupled drafting or the
+              backoff/group cost settings aren't active.
+            </li>
+            <li>
+              <strong><code>acc_pos</code> (first entry = first-draft acceptance):</strong>
+              should average around <strong>0.78–0.80</strong> on real chat
+              traffic (stock greedy drafting sits near ~0.68).
+            </li>
+            <li>
+              <strong><code>copy_drafted / copy_rounds</code> on editing turns:</strong>
+              should reach <strong>6–8</strong> tokens/round on verbatim edits;
+              if it caps at 5.0, <code>COPY_MAX_DRAFTS=8</code> isn't active.
+            </li>
+            <li>
+              <strong><code>plain_ms</code> (~18&nbsp;ms on M5&nbsp;Ultra):</strong>
+              if plain step latency climbs to 25–40&nbsp;ms, another Metal
+              process is competing for unified memory bandwidth.
+            </li>
+          </ul>
+
+          <p>
+            Example single-stream turn in <code>server.log</code> (at 231K
+            tokens of context):
+          </p>
+
+          <pre class="code-block"><code>#512 [spec-stats] mode=dspark attempts=130 accepts=427 avg_per_round=3.28 stage_rounds=118 copy_rounds=12 copy_drafted=62 copy_accepted=44 group_rounds=0 group_plain=0
+#512 [spec-stats] dspark policy: plain_ticks=0 skipped=0 probes=0 plain_ms=17.83 acc_pos=0.86/0.92/0.89/0.95/0.93
+#512 &lt;- 231114+557 tokens streamed [prefill: 3469.2 tok/s (211238 cached / 231114 total), decode: 101.6 tok/s]</code></pre>
+
+          <h3>Optional: verify bit-exact parity</h3>
+          <p>
+            To confirm coupled drafting and 80% sharpening don't change output
+            on your weights, compare one fixed-seed prompt with drafting on vs.
+            off. The two inline diagnostic flags disable fast batch-dependent
+            matrix shortcuts so 1-token decode and 6-token verify passes round
+            floats identically (scoping them inline keeps your shell clean once
+            the test ends). Run these from the same shell where you exported
+            the environment variables in Section 2:
+          </p>
+
+          <p><strong>1. Start with drafting on (<code>--dspark</code>):</strong></p>
+          <div class="code-wrap">
+            <button type="button" class="code-copy" hidden>Copy</button>
+            <pre class="code-block"><code>MLX_SERVE_DSV41_EXACT=1 MLX_SERVE_DIAG=force-gpu-family-fallback \
+  ./zig-out/bin/mlx-serve \
+  --model /path/to/DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp \
+  --serve --host 127.0.0.1 --port 18091 \
+  --dspark --no-drafter --no-pld --no-plugins</code></pre>
+          </div>
+
+          <p><strong>2. Hash a fixed-seed response (in a second terminal):</strong></p>
+          <div class="code-wrap">
+            <button type="button" class="code-copy" hidden>Copy</button>
+            <pre class="code-block"><code>curl -s http://127.0.0.1:18091/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp","seed":777777,"temperature":1.0,"top_p":0.95,"max_tokens":220,"messages":[{"role":"user","content":"Explain binary heap complexities with a concise numeric example."}]}' \
+  | jq -r '.choices[0].message | (.reasoning_content // "") + (.content // "")' \
+  | shasum -a 256</code></pre>
+          </div>
+
+          <p><strong>3. Stop the server, restart with drafting off (<code>--no-mtp</code>), and re-run the <code>curl</code> command:</strong></p>
+          <div class="code-wrap">
+            <button type="button" class="code-copy" hidden>Copy</button>
+            <pre class="code-block"><code>MLX_SERVE_DSV41_EXACT=1 MLX_SERVE_DIAG=force-gpu-family-fallback \
+  ./zig-out/bin/mlx-serve \
+  --model /path/to/DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp \
+  --serve --host 127.0.0.1 --port 18091 \
+  --no-mtp --no-drafter --no-pld --no-plugins</code></pre>
+          </div>
+
+          <p>
+            Both runs should print the exact same SHA-256 hash. Diagnostic mode
+            is much slower than normal runtime, so restart with the normal
+            launch command from Section 2 when you're done.
+          </p>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a href="/blog/">← Blog</a>
+            <a href="/blog/faster-local-deepseek/">How it works (explainer) →</a>
+          </nav>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <ul>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
+          <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
+        </ul>
+        <span>© 2026 Luke Belliveau</span>
+      </footer>
+    </div>
+    <script>
+      (() => {
+        function fallbackCopy(text) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } finally { document.body.removeChild(ta); }
+        }
+
+        document.querySelectorAll(".code-wrap").forEach((wrap) => {
+          const btn = wrap.querySelector(".code-copy");
+          const code = wrap.querySelector("pre code");
+          if (!btn || !code) return;
+          btn.hidden = false;
+          let timer = 0;
+          btn.addEventListener("click", async () => {
+            const text = code.textContent || "";
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+              } else {
+                fallbackCopy(text);
+              }
+            } catch {
+              fallbackCopy(text);
+            }
+            btn.textContent = "Copied";
+            btn.classList.add("copied");
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+              timer = 0;
+            }, 1600);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
