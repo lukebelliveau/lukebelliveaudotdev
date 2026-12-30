@@ -13,17 +13,23 @@ Then open http://127.0.0.1:3001/. Links and assets use root paths, so open the
 site through a server rather than as files.
 
 To preview drafts under `drafts/site/` at their real URLs (with the inline
-draft editor and `/blog/<slug>/read/` pages), use the preview server
+prose editor and `/blog/<slug>/read/` pages), use the preview server
 instead:
 
     python3 scripts/dev-server.py
 
-It serves the same read pages in memory, including for drafts.
+It serves the same read pages in memory, appends any local drafts under
+`drafts/site/blog/` to `/blog/`, and enables inline editing for blog posts in
+both `drafts/site/blog/` and `site/blog/`.
 
 ## Layout
 
 - `site/` is published as-is. Each page is an `index.html` in its own directory,
   so URLs stay `/projects/`, `/background/` and so on.
+- Unpublished drafts live under `drafts/site/blog/<slug>/` (tracked in the
+  private `lukebelliveaudotdev-drafts` repo). Publishing a post moves it into
+  `site/blog/<slug>/` and removes the copy from `drafts/site/blog/` so each
+  post has one source of truth.
 - `site/style.css` is the stylesheet source of truth. After editing it, run
   `python3 scripts/sync-css.py` to minify and inline it into each page's `<head>`
   so first paint takes a single round-trip.

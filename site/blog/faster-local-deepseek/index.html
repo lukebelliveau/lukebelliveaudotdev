@@ -124,6 +124,88 @@
         font-weight: 600;
       }
 
+      .samp-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        margin-top: 0.75rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .samp-bar[hidden] {
+        display: none;
+      }
+
+      .samp-sliders {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 1.5rem;
+      }
+
+      .samp-ctrl {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font: 400 12px/1.3 var(--code);
+        color: var(--muted);
+      }
+
+      .samp-ctrl input[type="range"] {
+        width: 8.5rem;
+        accent-color: var(--orange);
+        cursor: pointer;
+      }
+
+      .samp-val {
+        display: inline-block;
+        min-width: 2.6rem;
+        color: var(--text);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .samp-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .samp-presets button {
+        appearance: none;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-radius: 3px;
+        padding: 0.24rem 0.55rem;
+        font: 400 11.5px/1.3 var(--code);
+        color: var(--muted);
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      }
+
+      .samp-presets button:hover {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+
+      .samp-presets button[aria-pressed="true"] {
+        border-color: var(--orange);
+        color: var(--orange-ink);
+        background: var(--surface);
+        font-weight: 600;
+      }
+
+      #sample-demo .sd-bar {
+        transition: width 110ms ease-out, fill 110ms ease-out, opacity 110ms ease-out;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #sample-demo .sd-bar {
+          transition: none;
+        }
+      }
+
       .article-nav {
         display: flex;
         justify-content: space-between;
@@ -144,6 +226,36 @@
         color: var(--orange-ink);
         text-decoration: underline;
         text-decoration-color: var(--orange);
+      }
+
+      details.math-note {
+        margin: -0.75rem 0 1.5rem;
+        padding: 0.55rem 0.9rem;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 4px;
+        font: 400 14.5px/1.55 var(--sans);
+        color: var(--muted);
+      }
+
+      details.math-note summary {
+        cursor: pointer;
+        font: 500 13.5px/1.4 var(--sans);
+        color: var(--text);
+        user-select: none;
+      }
+
+      details.math-note[open] summary {
+        margin-bottom: 0.65rem;
+      }
+
+      details.math-note p {
+        margin: 0 0 0.55rem;
+        font-size: 14px;
+      }
+
+      details.math-note p:last-child {
+        margin-bottom: 0;
       }
     </style>
   </head>
@@ -180,30 +292,20 @@
           <p>
             <strong>tl;dr:</strong> If you just want to run this yourself,
             check out my <a href="/blog/deepseek-mlx-serve-setup/">recipe
-            here</a>. If you want the fundamentals first (memory bandwidth,
-            speculative decoding, and MoE), I split that out into a separate
-            explainer: <a href="/blog/speculative-decoding/">How speculative
-            decoding works</a>. Below is how we pushed DeepSeek-V4.1-Flash
-            from 55 to 100&nbsp;tok/s on an M5 Ultra.
+            here</a>.
           </p>
 
           <h2>The baseline: what speeds you get out of the box</h2>
           <p>
             While setting up Deepseek-V4.1-Flash on my Mac Studio, I learned
             quite a bit about how much tweaking my inference server's setup
-            can improve real-world speed.<br /><br /><em>Confession</em>: this
-            solution mostly came about from asking Neon+Astra to "figure out
-            how to make it faster" 10,000 times until they both agreed we'd
-            pushed it to the limit. Writing this blog down is my way of
-            looking back and getting a better understanding of how we got such
-            a dramatic improvement over the defaults. Yes, Neon helped me
-            write the blog too.
+            can improve real-world speed.<sup class="note-ref">1</sup>
           </p>
           <p>
-            Here are the actual <strong>decode</strong> speeds for one active
-            chat and for two chats running at once, at real chat and coding
-            settings (<code>temp=1.0, top-p=0.95</code>, responses of at least
-            300 tokens):
+            Anyway, here are the actual <strong>decode</strong> speeds for one
+            active chat and for two chats running at once, at real chat and
+            coding settings (<code>temp=1.0, top-p=0.95</code>, responses of
+            at least 300 tokens):
           </p>
 
           <figure class="breakout plate">
@@ -258,77 +360,85 @@
               <text x="527" y="300" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">60–65 tok/s</text>
             </svg>
             <figcaption>
-              Real coding-session medians (turns &ge;300 tokens) on the same
-              512&nbsp;GB M5&nbsp;Ultra Mac Studio. On an isolated 4-workload
-              benchmark suite that weights prose and reasoning heavier than code
-              edits, stock <code>mlx-serve</code> averages 77.3&nbsp;tok/s solo
-              and 52.2&nbsp;tok/s per chat with 2 running; patched
+              Real coding-session medians (turns &ge;300 tokens) on a
+              512&nbsp;GB M5&nbsp;Ultra Mac Studio.
+            </figcaption>
+          </figure>
+
+          <details class="math-note">
+            <summary>Measurement details</summary>
+            <p>
+              <strong>Real-traffic solo medians</strong> (turns &ge;300 tokens):
+              ~55&nbsp;tok/s with drafting off (~18&nbsp;ms/tok),
+              63.9&nbsp;tok/s in oMLX (5.05M logged tokens), ~85&nbsp;tok/s in
+              stock <code>mlx-serve</code> (1,602 turns), and 100.1&nbsp;tok/s
+              on patched <code>v27.1.1</code> (151 coding-agent turns).
+            </p>
+            <p>
+              <strong>Isolated 4-workload benchmark suite</strong> (weighting
+              prose and reasoning heavier than code edits): stock
+              <code>mlx-serve</code> averages 77.3&nbsp;tok/s solo and
+              52.2&nbsp;tok/s per chat with 2 running; patched
               <code>mlx-serve</code> averages 89.1&nbsp;tok/s solo (+15.3%),
               65.1&nbsp;tok/s per chat with 2 running (+24.8%), and
               113.8&nbsp;tok/s combined across 4 chats (peaking at
               121&nbsp;tok/s).
-            </figcaption>
-          </figure>
+            </p>
+          </details>
 
           <p>
-            Why does each rung sit where it does? The first barrier in a
-            standard one-token-at-a-time runner is a hard memory bandwidth
-            wall. Generating each token requires reading ~14&nbsp;GB of
-            active model weights from unified RAM. At the M5 Ultra's 1TB/s
-            memory bandwidth, a single forward pass takes ~18ms, or about
-            55 tok/s — leaving most of the GPU's compute units idle while
-            they wait on memory.
+            The first barrier in a standard one-token-at-a-time runner is a
+            hard memory bandwidth wall. Generating each token requires reading
+            ~14&nbsp;GB of active model weights from unified RAM. At the M5
+            Ultra's 1TB/s memory bandwidth, a single forward pass takes ~18ms,
+            or about 55 tok/s — leaving most of the GPU's compute units idle
+            while they wait on memory.
           </p>
+          <aside class="sidenote">
+            <span class="sn-num">1</span>
+            <strong>Disclaimer:</strong> this solution came about from closing
+            my eyes and asking Neon+Astra to "figure out how to make it
+            faster" 10,000 times until they both agreed we'd pushed it to the
+            limit. Writing this blog down is my way of looking back and
+            getting a better understanding of how we got such a dramatic
+            improvement over the defaults. Yes, Neon helped me write the blog
+            too.
+          </aside>
 
           <h2>Getting past the ~55 tok/s wall: speculative decoding</h2>
           <p>
-            The way past that bandwidth ceiling is
-            <strong>speculative decoding</strong>. Instead of running the
-            full 40-layer model on 1 token at a time, a tiny 3-layer draft
-            sidecar guesses 5 tokens ahead in ~3&nbsp;ms, and the full
-            40-layer model verifies all 6 slots (the last confirmed token plus
-            the 5 guesses) in a single parallel forward pass — reusing every
-            weight chunk loaded onto the chip across all 6 slots. Every
-            consecutive match is kept, and at the first mismatch you emit the
-            main model's own correction and rewind the KV cache. (If you want
-            the full visual walkthrough — including why prefill is 50× faster
-            than decode and how Mixture-of-Experts changes the pass cost —
-            read <a href="/blog/speculative-decoding/">How speculative decoding works</a>.)
-          </p>
-          <p>
-            One DeepSeek-specific number to keep in mind for everything below:
-            because DeepSeek-V4.1-Flash is a Mixture-of-Experts (MoE) model
-            activating 6 of 384 experts per token, bundling 6 tokens in one
-            pass lights up ~26 distinct experts instead of 6. Shared layers
-            still load once, so a 6-slot verify pass takes ~36&nbsp;ms (~2×
-            a single token, not 6×) — ~39&nbsp;ms including the 3&nbsp;ms
-            draft. That sets a clean break-even rule: on DeepSeek,
-            speculative decoding only comes out ahead when each round emits
-            more than <strong>2.2 tokens on average</strong>.
+            The way past that ~55&nbsp;tok/s wall is <strong>speculative
+            decoding</strong>: use a cheap model to quickly generate "draft
+            tokens" up front, then check them all in one parallel pass of the
+            main model. Read more in <a href="/blog/speculative-decoding/">How
+            speculative decoding works</a>.
           </p>
 
-          <h3>Where do those 5 guesses come from?</h3>
+          <h3>Where do the draft tokens come from?</h3>
           <p>
             Classic speculative decoding loads a separate smaller model (say a
             1B or 3B model) alongside the main one, maintaining its own KV
             cache and trying to mimic the big model from text alone.
-            DeepSeek-V4.1-Flash bakes a tiny <strong>3-layer draft sidecar
-            (DSpark)</strong> plus a lightweight bigram head directly into the
-            checkpoint. Instead of starting from scratch, it reads the
-            <em>exact hidden state</em> coming out of the full 40-layer model's
-            last confirmed token — inheriting the main model's full context and
-            proposing 5 guesses in ~3–4&nbsp;ms. And when the model is editing
-            or repeating code that already appears in your prompt,
-            <code>mlx-serve</code> can also <strong>copy-draft</strong> up to 8
-            tokens straight out of the prompt context for virtually zero
-            compute, which is why code-editing turns regularly burst past
-            120–140&nbsp;tok/s.
           </p>
           <p>
-            That explains the middle two rungs of the chart above.
-            <strong>oMLX</strong> already uses multi-token drafting on DeepSeek
-            (~2.8 tokens emitted per round), lifting solo coding from ~55 to
-            <strong>63.9&nbsp;tok/s</strong>.<sup class="note-ref">1</sup> Its
+            DeepSeek built its own speculative decoding module called
+            <a href="https://arxiv.org/abs/2607.05147"><strong>DSpark</strong></a>:
+            in V4.1-Flash, this is a 3-layer draft head baked directly into the
+            checkpoint. Instead of starting from scratch, it reads the
+            <em>exact hidden state</em> coming out of the full 40-layer model's
+            last confirmed token, inheriting the main model's full context and
+            proposing 5 guesses in ~3–4&nbsp;ms. And when the model is editing
+            or repeating code that already appears in your prompt,
+            <code>mlx-serve</code> can also <strong>copy-draft</strong> tokens
+            straight out of the prompt context (5 by default, up to 8 in our
+            patched build) for virtually zero compute, which is why
+            code-editing turns regularly burst past 120–140&nbsp;tok/s.
+          </p>
+          <p>
+            Built-in DSpark drafting explains the middle two rungs of the chart
+            above. <strong>oMLX</strong> already uses multi-token drafting on
+            DeepSeek (~2.8 tokens emitted per round), lifting solo coding from
+            ~55 to <strong>63.9&nbsp;tok/s</strong>. Its
             bottleneck is Python and stock MLX launch overhead — each verify
             cycle takes ~45&nbsp;ms. Switching to <code>mlx-serve</code>
             (written in Zig with custom <strong>fused Metal kernels</strong>,
@@ -336,60 +446,196 @@
             values stay on-chip instead of bouncing out to RAM) cuts that
             overhead sharply and jumps solo coding to
             <strong>~85&nbsp;tok/s</strong>. Yet stock <code>mlx-serve</code>
-            still stalls all the way back to ~54&nbsp;tok/s on open-ended prose
-            and drops to 45–52&nbsp;tok/s per chat when two chats run at once.
+            still stalls all the way back to ~54&nbsp;tok/s on open-ended
+            prose and drops to 45–52&nbsp;tok/s per chat when two chats run at
+            once.
           </p>
-          <aside class="sidenote">
-            <span class="sn-num">1</span>
-            Real-traffic solo medians (single-stream turns &ge;300 tokens on
-            this Studio): 63.9&nbsp;tok/s in oMLX (5.05M logged tokens,
-            55.4&nbsp;tok/s across all short and batched turns),
-            85–86&nbsp;tok/s in stock <code>mlx-serve</code> (1,602 turns), and
-            100.1&nbsp;tok/s on our patched <code>v27.1.1</code> build (151
-            live coding-agent turns; 102.2&nbsp;avg, 123.0&nbsp;p90, zero
-            backoff skips across 510 total turns). ~55&nbsp;tok/s is the
-            1-token ceiling measured in <code>mlx-serve</code> with drafting
-            off (~18&nbsp;ms/token).
-          </aside>
 
           <h2>Why stock speculative decoding stalls in real use</h2>
           <p>
             To see why stock <code>mlx-serve</code> stalls on prose, it helps
-            to look at how an LLM actually picks its next token. At the end of
-            every forward pass, the model does not directly spit out a word. It
-            outputs <strong>129,280 raw scores</strong> (called
-            <strong>logits</strong>) — one for every token in DeepSeek's
-            vocabulary — and converts them into probabilities that sum to 100%.
+            to look at how an LLM selects its next token. At the end of every
+            forward pass, the model outputs <strong>129,280 raw scores</strong>
+            (called <strong>logits</strong>) — one for every token in
+            DeepSeek's vocabulary — which are converted into probabilities
+            summing to 100%.
           </p>
           <p>
-            At <strong>temperature 0</strong> (called
-            <strong>greedy decoding</strong>), the server simply picks the
-            single token with the highest score. Every run is deterministic,
-            and most public speed benchmarks test models right here — where
-            stock <code>mlx-serve</code> looks great.
+            At <strong>temperature 0</strong> (<strong>greedy
+            decoding</strong>), the server simply picks the token with the
+            highest score. Every run is deterministic, and most public speed
+            benchmarks test here — where stock <code>mlx-serve</code> looks
+            fast.
           </p>
           <p>
             In real chat and coding, DeepSeek runs at
-            <strong>temperature 1.0</strong> with <strong>top-p = 0.95</strong>
-            (called <strong>nucleus sampling</strong>). First, dividing the raw
-            scores by <strong>temperature</strong> controls how sharply the top
-            candidates stand out: lower temperature widens the gap so the #1
-            word dominates; higher temperature flattens the scores so
-            runners-up have a real shot. Next, <code>top-p = 0.95</code> sorts
-            the vocabulary from most likely to least likely and keeps only the
-            shortest shortlist whose probabilities add up to 95% — chopping off
-            the long tail of ~125,000 improbable words so the model doesn't
-            blurt out nonsense. Finally, the server picks one token randomly
-            from that shortlist, weighted by its probability.
+            <strong>temperature 1.0</strong> with <code>top-p = 0.95</code>
+            (<strong>nucleus sampling</strong>):
           </p>
+          <ul>
+            <li>
+              <strong>Temperature</strong> divides every logit by
+              <code>T</code> before converting scores to probabilities. Lower
+              values (<code>T &lt; 1</code>) widen the gap between logits so
+              top-ranked tokens take more probability mass; higher values
+              flatten the distribution. At <code>T = 1.0</code>, dividing by
+              <code>1.0</code> leaves the model's raw probabilities unchanged.
+            </li>
+            <li>
+              <strong><code>top-p</code></strong> sorts the 129,280 tokens by
+              probability descending and keeps only the smallest prefix whose
+              probabilities sum to <code>p</code> (95%), dropping the
+              low-probability tail.
+            </li>
+            <li>
+              <strong>Sampling</strong> draws one token at random from that
+              remaining set, weighted by its renormalized probability.
+            </li>
+          </ul>
+
+          <figure class="breakout plate" id="sample-demo">
+            <svg viewBox="0 0 820 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive probability distribution over next tokens after 'I went to': raw logits rescaled by temperature T and filtered by top-p cutoff">
+              <text x="16" y="18" fill="var(--faint)" font-family="var(--code)" font-size="11">prompt: "I went to ___" · 129,280-token vocabulary</text>
+              <text class="sd-summary" x="804" y="18" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="11" font-weight="600">T = 1.00 · top-p = 0.95 · 5 tokens kept</text>
+
+              <!-- Column headers -->
+              <g fill="var(--faint)" font-family="var(--code)" font-size="9.5">
+                <text x="16" y="40">token</text>
+                <text x="148" y="40" text-anchor="end">logit</text>
+                <text x="166" y="40">probability (orange = kept in top-p, gray = dropped)</text>
+                <text x="652" y="40" text-anchor="end">prob</text>
+                <text x="722" y="40" text-anchor="end">cumul.</text>
+                <text x="804" y="40" text-anchor="end">status</text>
+              </g>
+              <line x1="16" y1="47" x2="804" y2="47" stroke="var(--hairline)" stroke-width="1" />
+
+              <!-- Track background guide (x=166..588 => 422px = 100%) -->
+              <g stroke="var(--hairline)" stroke-width="1" stroke-dasharray="2 3" opacity="0.6">
+                <line x1="271.5" y1="50" x2="271.5" y2="254" />
+                <line x1="377" y1="50" x2="377" y2="254" />
+                <line x1="482.5" y1="50" x2="482.5" y2="254" />
+                <line x1="588" y1="50" x2="588" y2="254" />
+              </g>
+
+              <!-- Rows 0..6: top candidate tokens (24px pitch) -->
+              <g class="sd-row" data-idx="0">
+                <text class="sd-tok" x="16" y="67" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"the"</text>
+                <text x="148" y="67" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">13.8</text>
+                <rect x="166" y="56" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="56" width="208.0" height="14" rx="2" fill="var(--orange)" opacity="0.85" />
+                <text class="sd-prob" x="652" y="67" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11">49.3%</text>
+                <text class="sd-cum" x="722" y="67" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="10.5">49.3%</text>
+                <text class="sd-st" x="804" y="67" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">kept</text>
+              </g>
+
+              <g class="sd-row" data-idx="1">
+                <text class="sd-tok" x="16" y="91" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"a"</text>
+                <text x="148" y="91" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">13.1</text>
+                <rect x="166" y="80" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="80" width="103.4" height="14" rx="2" fill="var(--orange)" opacity="0.85" />
+                <text class="sd-prob" x="652" y="91" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11">24.5%</text>
+                <text class="sd-cum" x="722" y="91" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="10.5">73.8%</text>
+                <text class="sd-st" x="804" y="91" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">kept</text>
+              </g>
+
+              <g class="sd-row" data-idx="2">
+                <text class="sd-tok" x="16" y="115" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"my"</text>
+                <text x="148" y="115" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">12.4</text>
+                <rect x="166" y="104" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="104" width="51.1" height="14" rx="2" fill="var(--orange)" opacity="0.85" />
+                <text class="sd-prob" x="652" y="115" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11">12.1%</text>
+                <text class="sd-cum" x="722" y="115" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="10.5">85.9%</text>
+                <text class="sd-st" x="804" y="115" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">kept</text>
+              </g>
+
+              <g class="sd-row" data-idx="3">
+                <text class="sd-tok" x="16" y="139" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"bed"</text>
+                <text x="148" y="139" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">11.7</text>
+                <rect x="166" y="128" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="128" width="25.3" height="14" rx="2" fill="var(--orange)" opacity="0.85" />
+                <text class="sd-prob" x="652" y="139" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11">6.0%</text>
+                <text class="sd-cum" x="722" y="139" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="10.5">91.9%</text>
+                <text class="sd-st" x="804" y="139" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">kept</text>
+              </g>
+
+              <g class="sd-row" data-idx="4">
+                <text class="sd-tok" x="16" y="163" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"work"</text>
+                <text x="148" y="163" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">11.1</text>
+                <rect x="166" y="152" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="152" width="13.9" height="14" rx="2" fill="var(--orange)" opacity="0.85" />
+                <text class="sd-prob" x="652" y="163" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11">3.3%</text>
+                <text class="sd-cum" x="722" y="163" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="10.5">95.2%</text>
+                <text class="sd-st" x="804" y="163" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="10.5" font-weight="600">kept</text>
+              </g>
+
+              <g class="sd-row" data-idx="5">
+                <text class="sd-tok" x="16" y="187" fill="var(--muted)" font-family="var(--code)" font-size="11.5">"school"</text>
+                <text x="148" y="187" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">10.5</text>
+                <rect x="166" y="176" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="176" width="7.6" height="14" rx="2" fill="var(--hairline)" opacity="1" />
+                <text class="sd-prob" x="652" y="187" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="11">1.8%</text>
+                <text class="sd-cum" x="722" y="187" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">97.0%</text>
+                <text class="sd-st" x="804" y="187" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">dropped</text>
+              </g>
+
+              <g class="sd-row" data-idx="6">
+                <text class="sd-tok" x="16" y="211" fill="var(--muted)" font-family="var(--code)" font-size="11.5">"sleep"</text>
+                <text x="148" y="211" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">9.9</text>
+                <rect x="166" y="200" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="200" width="4.2" height="14" rx="2" fill="var(--hairline)" opacity="1" />
+                <text class="sd-prob" x="652" y="211" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="11">1.0%</text>
+                <text class="sd-cum" x="722" y="211" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">98.0%</text>
+                <text class="sd-st" x="804" y="211" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">dropped</text>
+              </g>
+
+              <line x1="16" y1="224" x2="804" y2="224" stroke="var(--hairline)" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Row 7: remaining 129,273 tail tokens combined -->
+              <g class="sd-row" data-idx="7">
+                <text class="sd-tok" x="16" y="244" fill="var(--muted)" font-family="var(--code)" font-size="10.5">other 129,273</text>
+                <text x="148" y="244" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10">≤ 6.8</text>
+                <rect x="166" y="233" width="422" height="14" rx="2" fill="var(--bg)" stroke="var(--hairline)" stroke-width="0.8" />
+                <rect class="sd-bar" x="166" y="233" width="8.4" height="14" rx="2" fill="var(--hairline)" opacity="1" />
+                <text class="sd-prob" x="652" y="244" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="11">2.0%</text>
+                <text class="sd-cum" x="722" y="244" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">100.0%</text>
+                <text class="sd-st" x="804" y="244" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">dropped</text>
+              </g>
+            </svg>
+            <div class="samp-bar" hidden>
+              <div class="samp-sliders">
+                <label class="samp-ctrl">
+                  <span>Temperature</span>
+                  <input type="range" data-sd="temp" min="0" max="2" step="0.05" value="1" />
+                  <span class="samp-val" data-sd="temp-val">1.00</span>
+                </label>
+                <label class="samp-ctrl">
+                  <span>top-p</span>
+                  <input type="range" data-sd="topp" min="0.5" max="1" step="0.05" value="0.95" />
+                  <span class="samp-val" data-sd="topp-val">0.95</span>
+                </label>
+              </div>
+              <div class="samp-presets" role="group" aria-label="Sampling presets">
+                <button type="button" data-preset="0,0.95">T = 0 (greedy)</button>
+                <button type="button" data-preset="0.8,1">T = 0.8, top-p off (draft)</button>
+                <button type="button" data-preset="1,0.95" aria-pressed="true">T = 1.0, top-p = 0.95 (DeepSeek)</button>
+                <button type="button" data-preset="1.5,0.95">T = 1.5 (flat)</button>
+              </div>
+            </div>
+            <figcaption>
+              Illustrative logits for one token step across DeepSeek's
+              129,280-token vocabulary. Raw logits never change — temperature
+              rescales them before softmax, and <code>top-p</code> drops every
+              token after cumulative probability crosses the cutoff.
+            </figcaption>
+          </figure>
           <p>
             Here is where stock <code>mlx-serve</code> trips: finding the
-            single highest score in 129,280 numbers is a fast single pass,
-            whereas sorting and filtering 129,280 scores to run
-            <code>top-p</code> random sampling on every draft guess is slow on
-            a GPU. To stay fast, stock <code>mlx-serve</code> leaves the
-            3-layer draft model <strong>greedy</strong> — it always guesses its
-            #1 favorite token — while the 40-layer main model samples randomly.
+            single maximum in 129,280 numbers is a fast single pass, whereas
+            sorting and filtering 129,280 scores to run <code>top-p</code>
+            sampling on every draft guess is slow on a GPU. To stay fast, stock
+            <code>mlx-serve</code> leaves the 3-layer draft module
+            <strong>greedy</strong> — always guessing its highest-scoring
+            token — while the 40-layer main model samples randomly.
           </p>
           <p>
             Picture a completely ordinary 50/50 branch in a sentence: 50%
@@ -400,9 +646,9 @@
             rejects the guess, and throws away the remaining 4 draft tokens.
           </p>
           <p>
-            Remember that on DeepSeek's MoE architecture, a 6-token verify pass
-            takes roughly 2× as long as 1 token — so drafting only pays off
-            when each round emits more than 2.2 tokens on average. On
+            On DeepSeek's MoE architecture, a 6-token verify pass takes ~2× as
+            long as 1 token — so drafting only pays off when each round emits
+            more than 2.2 tokens on average. On
             predictable code boilerplate, one token often has 99% probability
             and greedy drafting gets away with it. On open-ended prose and
             reasoning, where two or three continuations are plausible at almost
@@ -992,5 +1238,120 @@ picked_word = word with highest score[w]</code></pre>
         <span>© 2026 Luke Belliveau</span>
       </footer>
     </div>
+    <script>
+      (() => {
+        const fig = document.getElementById("sample-demo");
+        if (!fig) return;
+        const bar = fig.querySelector(".samp-bar");
+        const tempInput = bar.querySelector('[data-sd="temp"]');
+        const toppInput = bar.querySelector('[data-sd="topp"]');
+        const tempVal = bar.querySelector('[data-sd="temp-val"]');
+        const toppVal = bar.querySelector('[data-sd="topp-val"]');
+        const presets = [...bar.querySelectorAll("[data-preset]")];
+        const summary = fig.querySelector(".sd-summary");
+        const rows = [...fig.querySelectorAll(".sd-row")].map((g) => ({
+          tok: g.querySelector(".sd-tok"),
+          bar: g.querySelector(".sd-bar"),
+          prob: g.querySelector(".sd-prob"),
+          cum: g.querySelector(".sd-cum"),
+          st: g.querySelector(".sd-st"),
+        }));
+
+        const LOGITS = [13.8, 13.1, 12.4, 11.7, 11.1, 10.5, 9.9];
+        const MAX_L = 13.8;
+        const FULL_W = 422;
+
+        function compute(T, topP) {
+          let probs;
+          let tailP;
+          if (T <= 0.001) {
+            probs = [1, 0, 0, 0, 0, 0, 0];
+            tailP = 0;
+          } else {
+            const exps = LOGITS.map((l) => Math.exp((l - MAX_L) / T));
+            const tailE = 40 * Math.exp((6.8 - MAX_L) / T) + 129233 * Math.exp((-3.5 - MAX_L) / T);
+            const z = exps.reduce((a, b) => a + b, 0) + tailE;
+            probs = exps.map((e) => e / z);
+            tailP = tailE / z;
+          }
+          const all = [...probs, tailP];
+          let cum = 0;
+          let keptCount = 0;
+          let tailKept = false;
+          const out = all.map((p, i) => {
+            const isTail = i === 7;
+            let kept;
+            if (T <= 0.001) {
+              kept = i === 0;
+            } else if (topP >= 0.999) {
+              kept = p > 0.0001;
+            } else {
+              kept = i === 0 || cum < topP - 1e-6;
+            }
+            cum += p;
+            if (kept) {
+              if (isTail) tailKept = true;
+              else keptCount += 1;
+            }
+            return { p, cum, kept, isTail };
+          });
+          return { out, keptCount, tailKept };
+        }
+
+        function render(T, topP) {
+          tempVal.textContent = T.toFixed(2);
+          toppVal.textContent = topP >= 0.999 ? "off" : topP.toFixed(2);
+          const { out, keptCount, tailKept } = compute(T, topP);
+
+          out.forEach((d, i) => {
+            const r = rows[i];
+            const w = Math.max(0, Math.min(FULL_W, d.p * FULL_W));
+            r.bar.setAttribute("width", w.toFixed(1));
+            r.bar.setAttribute("fill", d.kept ? "var(--orange)" : "var(--hairline)");
+            r.bar.setAttribute("opacity", d.kept ? (d.isTail ? "0.55" : "0.85") : "1");
+            r.tok.setAttribute("fill", d.kept ? "var(--text)" : "var(--muted)");
+            r.tok.setAttribute("font-weight", d.kept && !d.isTail ? "600" : "400");
+            r.prob.textContent = `${(d.p * 100).toFixed(1)}%`;
+            r.prob.setAttribute("fill", d.kept ? "var(--text)" : "var(--faint)");
+            r.cum.textContent = `${Math.min(100, d.cum * 100).toFixed(1)}%`;
+            r.cum.setAttribute("fill", d.kept ? "var(--muted)" : "var(--faint)");
+            r.st.textContent = d.kept ? (d.isTail ? "tail kept" : "kept") : "dropped";
+            r.st.setAttribute("fill", d.kept ? "var(--orange-ink)" : "var(--faint)");
+            r.st.setAttribute("font-weight", d.kept ? "600" : "400");
+          });
+
+          if (T <= 0.001) {
+            summary.textContent = "T = 0.00 (greedy) · 1 token kept";
+          } else {
+            const pLabel = topP >= 0.999 ? "top-p off" : `top-p = ${topP.toFixed(2)}`;
+            const kLabel = tailKept ? `${keptCount} + tail kept` : `${keptCount} token${keptCount === 1 ? "" : "s"} kept`;
+            summary.textContent = `T = ${T.toFixed(2)} · ${pLabel} · ${kLabel}`;
+          }
+
+          presets.forEach((btn) => {
+            const [pt, pp] = btn.dataset.preset.split(",").map(Number);
+            const match = Math.abs(pt - T) < 0.001 && (T <= 0.001 ? pt <= 0.001 : Math.abs(pp - topP) < 0.001);
+            btn.setAttribute("aria-pressed", String(match));
+          });
+        }
+
+        function onInput() {
+          render(Number(tempInput.value), Number(toppInput.value));
+        }
+
+        bar.hidden = false;
+        tempInput.addEventListener("input", onInput);
+        toppInput.addEventListener("input", onInput);
+        presets.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [pt, pp] = btn.dataset.preset.split(",").map(Number);
+            tempInput.value = String(pt);
+            toppInput.value = String(pp);
+            render(pt, pp);
+          });
+        });
+        render(1, 0.95);
+      })();
+    </script>
   </body>
 </html>

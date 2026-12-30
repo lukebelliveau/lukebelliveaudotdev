@@ -2,12 +2,14 @@
 """Local preview server for lukebelliveaudotdev with drafts/site/ overlay.
 
 Serves files from drafts/site/ first and falls back to site/, so unpublished
-articles can be previewed at real root URLs (for example /blog/valis/) using
-the live site/style.css and site/images/ without placing anything inside site/,
-which GitHub Pages publishes directly.
+drafts can be previewed at real root URLs using the live site/style.css and
+site/images/ without placing them inside site/, which GitHub Pages publishes
+directly. Published posts live only in site/blog/<slug>/ (never duplicated in
+drafts/site/blog/), and /blog/ automatically appends a "Local drafts" section
+for any articles under drafts/site/blog/.
 
-Draft pages with an <article> element automatically get an in-memory inline
-prose editor overlay backed by surgical disk saves strictly inside drafts/site/.
+Blog articles in either drafts/site/blog/ or site/blog/ get an in-memory inline
+prose editor overlay backed by surgical disk saves.
 """
 
 from __future__ import annotations
@@ -44,6 +46,10 @@ DRAFT_SITE_DIR = ROOT / "drafts" / "site"
 
 NAV_ANCHOR_RE = re.compile(r'(<nav\s+aria-label="Main">\s*<ul>)', flags=re.I)
 READ_ROUTE_RE = re.compile(r"^/blog/([A-Za-z0-9._-]+)/read/?$")
+H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", flags=re.I | re.S)
+SUBTITLE_RE = re.compile(r'<p\s+class="subtitle"[^>]*>(.*?)</p>', flags=re.I | re.S)
+META_RE = re.compile(r'<p\s+class="meta"[^>]*>(.*?)</p>', flags=re.I | re.S)
+TAG_RE = re.compile(r"<[^>]+>")
 MAX_BODY_BYTES = 2 * 1024 * 1024
 EDITOR_ASSETS = {
     "/__draft_edit/editor.js": (SCRIPTS_DIR / "draft-editor.js", "application/javascript; charset=utf-8"),
@@ -80,25 +86,74 @@ def resolve_path(url_path: str) -> tuple[Path | None, bool]:
     return None, False
 
 
-def resolve_draft_html(url_path: str) -> Path | None:
-    """Resolve a URL path strictly to an existing .html file inside drafts/site/."""
+def _is_editable_article(file_path: Path, is_draft: bool) -> bool:
+    if file_path.suffix.lower() != ".html":
+        return False
+    if is_draft:
+        return True
+    blog_dir = (SITE_DIR / "blog").resolve()
+    try:
+        rel = file_path.resolve().relative_to(blog_dir)
+    except ValueError:
+        return False
+    return len(rel.parts) >= 2
+
+
+def resolve_editable_html(url_path: str) -> Path | None:
+    """Resolve a URL path to an editable .html file in drafts/site/ or site/blog/<slug>/."""
     file_path, is_draft = resolve_path(url_path)
-    if not is_draft or file_path is None or file_path.suffix.lower() != ".html":
+    if file_path is None or not _is_editable_article(file_path, is_draft):
         return None
     return file_path
 
 
-def inject_draft_nav(body: bytes) -> bytes:
-    """Inject a local-only Blog link into site/*.html responses in memory."""
-    text = body.decode("utf-8", errors="replace")
-    if 'href="/blog/"' in text:
-        return body
-    updated, count = NAV_ANCHOR_RE.subn(
-        r'\1\n            <li><a href="/blog/">Blog (draft)</a></li>',
-        text,
-        count=1,
+def _clean_text(fragment: str) -> str:
+    return " ".join(html.unescape(TAG_RE.sub("", fragment)).split())
+
+
+def inject_local_drafts_list(html_text: str) -> str:
+    """Append a local-only list of drafts/site/blog/*/ articles to /blog/."""
+    draft_blog = DRAFT_SITE_DIR / "blog"
+    if not draft_blog.is_dir():
+        return html_text
+    items: list[tuple[float, str]] = []
+    for entry in sorted(draft_blog.iterdir()):
+        if not entry.is_dir():
+            continue
+        index = entry / "index.html"
+        if not index.is_file():
+            continue
+        try:
+            src = index.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if not ARTICLE_RE.search(src):
+            continue
+        h1_m = H1_RE.search(src)
+        title = _clean_text(h1_m.group(1)) if h1_m else entry.name
+        sub_m = SUBTITLE_RE.search(src)
+        dek = _clean_text(sub_m.group(1)) if sub_m else ""
+        meta_m = META_RE.search(src)
+        date_str = _clean_text(meta_m.group(1)) if meta_m else ""
+        meta_label = f"{date_str} · draft" if date_str else "draft"
+        dek_html = f'\n            <p class="post-dek">{html.escape(dek)}</p>' if dek else ""
+        li = (
+            "          <li>\n"
+            f'            <a class="post-title" href="/blog/{html.escape(entry.name)}/">{html.escape(title)}</a>\n'
+            f'            <span class="meta">{html.escape(meta_label)}</span>{dek_html}\n'
+            "          </li>"
+        )
+        items.append((index.stat().st_mtime, li))
+    if not items:
+        return html_text
+    items.sort(key=lambda pair: pair[0], reverse=True)
+    section = (
+        "\n        <h2>Local drafts</h2>\n"
+        '        <ul class="post-list">\n'
+        + "\n".join(li for _, li in items)
+        + "\n        </ul>\n      </main>"
     )
-    return updated.encode("utf-8") if count else body
+    return html_text.replace("      </main>", section, 1) if "      </main>" in html_text else html_text.replace("</main>", section, 1)
 
 
 class PreviewHandler(http.server.BaseHTTPRequestHandler):
@@ -191,7 +246,7 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
     def _handle_stat(self, query: str) -> None:
         params = parse_qs(query)
         target_path = (params.get("path") or [""])[0]
-        file_path = resolve_draft_html(target_path)
+        file_path = resolve_editable_html(target_path)
         if file_path is None:
             self._send_json(404, {"error": "Draft file not found"})
             return
@@ -213,9 +268,9 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
         force = bool(payload.get("force", False))
         ops = payload.get("ops")
 
-        file_path = resolve_draft_html(target_path)
+        file_path = resolve_editable_html(target_path)
         if file_path is None:
-            self._send_json(404, {"error": "Draft file not found"})
+            self._send_json(404, {"error": "Editable file not found"})
             return
         if not isinstance(ops, dict):
             self._send_json(400, {"error": "ops must be an object"})
@@ -268,9 +323,9 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
     def _handle_history_step(self, payload: dict, *, direction: str) -> None:
         target_path = str(payload.get("path", ""))
         base_hash = str(payload.get("baseHash", ""))
-        file_path = resolve_draft_html(target_path)
+        file_path = resolve_editable_html(target_path)
         if file_path is None:
-            self._send_json(404, {"error": "Draft file not found"})
+            self._send_json(404, {"error": "Editable file not found"})
             return
 
         with WRITE_LOCK:
@@ -401,7 +456,9 @@ class PreviewHandler(http.server.BaseHTTPRequestHandler):
             ctype = f"{ctype}; charset=utf-8"
 
         if file_path.suffix == ".html":
-            if is_draft:
+            if not is_draft and file_path.resolve() == (SITE_DIR / "blog" / "index.html").resolve():
+                data = inject_local_drafts_list(data.decode("utf-8", errors="replace")).encode("utf-8")
+            elif _is_editable_article(file_path, is_draft):
                 file_hash = sha256_bytes(data)
                 undo_depth, redo_depth = HISTORY.depths(file_path)
                 try:
@@ -441,7 +498,7 @@ def main() -> None:
 
     server = http.server.ThreadingHTTPServer((args.host, args.port), PreviewHandler)
     print(f"Previewing site/ + drafts/site/ on http://{args.host}:{args.port}/", flush=True)
-    print(f"VALIS draft: http://{args.host}:{args.port}/blog/valis/", flush=True)
+    print(f"Blog: http://{args.host}:{args.port}/blog/", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
