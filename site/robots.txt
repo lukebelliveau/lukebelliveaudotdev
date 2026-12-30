@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: /blog/
+Allow: /
 
 Sitemap: https://www.lukebelliveau.dev/sitemap.xml

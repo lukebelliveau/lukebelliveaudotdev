@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How speculative decoding works - Luke Belliveau</title>
+    <meta
+      name="description"
+      content="Notes from making my inference server faster: how speculative decoding gets past the LLM memory-bandwidth wall, and how Mixture-of-Experts changes the pass cost."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style id="site-css">:root{color-scheme:light dark;--bg:#ffffff;--surface:#f7f7f7;--hairline:#e5e5e5;--text:#111111;--muted:#555555;--faint:#767676;--orange:#ff5c00;--orange-ink:#e05000;--serif:"Charter","Iowan Old Style",ui-serif,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--col:40rem;--wide:54rem}@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#161616;--hairline:#262626;--text:#f3f3f3;--muted:#a0a0a0;--faint:#737373;--orange:#ff6a00;--orange-ink:#ff7a1a}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}::selection{background:var(--orange);color:#ffffff}body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.68 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.wrap{max-width:var(--col);margin:0 auto;padding:0 1.25rem}a{color:var(--text);text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:0.22em;text-decoration-color:var(--orange);transition:color 0.12s ease}a:hover{color:var(--orange-ink)}.label{color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5}.meta{color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 2rem;padding:2.25rem 0 1.2rem;border-bottom:1px solid var(--hairline);font-family:var(--sans);font-size:14px}.home{display:inline-flex;align-items:center;gap:0.6rem;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.01em;text-decoration:none}.home picture{display:block;flex:none}.home img{width:32px;height:32px;border-radius:50%;display:block}.home:hover{color:var(--text)}.site-header ul,.site-footer ul{display:flex;flex-wrap:wrap;gap:0.25rem 1.3rem;margin:0;padding:0;list-style:none}.site-header nav a,.site-footer a{color:var(--muted);text-decoration:none;padding-bottom:2px}.site-header nav a:hover,.site-footer a:hover{color:var(--orange-ink)}.site-header nav a[aria-current="page"]{color:var(--text);font-weight:500;border-bottom:2px solid var(--orange)}main{padding:3.5rem 0 3.75rem}.site-footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem 1.5rem;padding:1.75rem 0 3.25rem;border-top:1px solid var(--hairline);color:var(--faint);font-family:var(--sans);font-size:13.5px}h1,h2,h3,h4{color:var(--text);font-family:var(--serif);line-height:1.25}h1{margin:0 0 1.15rem;font-size:2.05rem;font-weight:400;letter-spacing:-0.015em}h2{margin:3.25rem 0 1rem;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}h3{margin:2rem 0 0.45rem;font-size:1.05rem;font-weight:600}h4{margin:1.75rem 0 0.45rem;font-size:1rem;font-weight:600}p,ul,ol,pre,blockquote,figure{margin:0 0 1.1rem}strong{color:var(--text);font-weight:600}hr{margin:3rem 0;border:0;border-top:1px solid var(--hairline)}img{max-width:100%;height:auto}ul.inline{display:flex;flex-wrap:wrap;gap:0.25rem 1.35rem;padding:0;list-style:none;font-family:var(--sans);font-size:14px}ul.links{margin-bottom:2rem}ul.links a{color:var(--text);text-decoration:none;border-bottom:1.5px solid var(--orange);padding-bottom:1px}ul.links a:hover{color:var(--orange-ink)}.history{margin:0 0 1.25rem;padding:0;list-style:none;font-family:var(--sans)}.history li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.1rem 1.25rem;padding:0.55rem 0;border-bottom:1px solid var(--hairline);line-height:1.4}.history li:first-child{padding-top:0}.history li:last-child{border-bottom:0}.history .role{color:var(--text);font-size:15px;font-weight:500}.history .org{grid-column:1;color:var(--muted);font-size:14px}.history .meta{grid-column:2;grid-row:1}blockquote{margin-left:0;padding-left:1.1rem;border-left:2px solid var(--hairline)}.quote{margin:0 0 2rem}.quote:last-of-type{margin-bottom:0}.quote blockquote{margin-bottom:0.45rem;font-size:17px;line-height:1.65}.quote blockquote p{margin:0}.quote figcaption{padding-left:1.1rem;font-family:var(--sans);font-size:13.5px;color:var(--muted)}.quote figcaption::before{content:"— "}.work{margin:0 0 2.75rem;padding-bottom:2.5rem;border-bottom:1px solid var(--hairline)}.work:last-of-type{border-bottom:0;padding-bottom:0}h1 + .work{margin-top:2.25rem}.work-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1rem;margin-bottom:0.65rem}.work-head h2{margin:0}.work .tech{margin:1rem 0 0;color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55}.small-work{margin:0;padding:0;list-style:none}.small-work li{margin-bottom:1.75rem}.small-work li:last-child{margin-bottom:0}.small-work h3{display:inline;margin:0}.small-work .meta{margin-left:0.6rem}.small-work p{margin:0.35rem 0 0;color:var(--muted);font-size:17px}.portrait{float:right;width:38%;max-width:14rem;margin:0.35rem 0 1.25rem 1.75rem}.portrait img,.photo img{display:block;border-radius:4px;border:1px solid var(--hairline)}.photo figcaption{margin-top:0.55rem}@media (max-width:34rem){.portrait{float:none;width:65%;margin:0 0 1.5rem}}.post-list{margin:0;padding:0;list-style:none}.post-list li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.15rem 1.5rem;padding:0.72rem 0;border-bottom:1px solid var(--hairline)}.post-list li:first-child{padding-top:0}.post-list li:last-child{border-bottom:0}.post-list .post-title{font-size:1.05rem;font-weight:500;text-decoration:none;color:var(--text)}.post-list .post-title:hover{color:var(--orange-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:0.2em;text-decoration-color:var(--orange)}.post-list .post-dek{grid-column:1 / -1;font-size:15.5px;line-height:1.55;color:var(--muted);margin:0.15rem 0 0.1rem}.subtitle{margin:-0.5rem 0 1.25rem;color:var(--muted);font-size:1.08rem;line-height:1.5}.article-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--hairline)}.article-header h1{font-size:2.15rem;line-height:1.18;margin-bottom:0.65rem}.article-header .subtitle{margin:0 0 0.9rem}.note{color:var(--muted);font-size:15px;font-style:italic}code{padding:0.08em 0.3em;border-radius:3px;background:var(--surface);font-family:var(--code);font-size:0.8em}pre{overflow-x:auto;padding:1rem;border-radius:4px;border:1px solid var(--hairline);background:var(--surface);font-family:var(--code);font-size:13.5px;line-height:1.55}pre code{padding:0;background:none;font-size:inherit}.breakout{margin:1.75rem 0}@media (min-width:60rem){.breakout{width:var(--wide);margin-left:calc((var(--col) - var(--wide)) / 2 - 1.25rem);max-width:calc(100vw - 3rem)}}.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.25rem 1.25rem 0.9rem}.plate svg{display:block;width:100%;height:auto}.plate figcaption{margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--hairline);font:400 13px/1.5 var(--sans);color:var(--muted)}.note-ref{font-family:var(--code);font-size:0.7em;vertical-align:super;line-height:0;color:var(--orange-ink);font-weight:600;margin-left:1px}.sidenote{display:block;margin:0.75rem 0 1.25rem;padding-left:0.85rem;border-left:2px solid var(--orange);font:400 13.5px/1.55 var(--sans);color:var(--muted)}.sidenote .sn-num{font-family:var(--code);font-size:11.5px;color:var(--orange-ink);font-weight:600;margin-right:0.35rem}@media (min-width:74rem){.article-page{max-width:58rem}.article-page .site-header,.article-page .site-footer,.article-page main{max-width:var(--col)}.article-page .breakout{width:55.5rem;margin-left:0}.sidenote{float:right;clear:right;width:14.5rem;margin:0.2rem -17.5rem 1rem 0;padding-left:0;border-left:0;font-size:13px;line-height:1.5}}.email{margin:1.75rem 0;font-size:1.35rem}.not-found h1{font-family:var(--code);font-size:1.5rem;font-weight:500}@media (max-width:36rem){body{font-size:17px}h1,.article-header h1{font-size:1.75rem}.post-list li{grid-template-columns:1fr}}</style>
+    <style>
+      code {
+        overflow-wrap: anywhere;
+      }
+
+      .breakout {
+        clear: right;
+      }
+
+      .spec-svg .sg {
+        transition: opacity 220ms ease;
+      }
+
+      .spec-svg .sg rect,
+      .spec-svg .sg line,
+      .spec-svg .sg path {
+        transition: stroke 180ms ease, stroke-width 180ms ease, fill 180ms ease, opacity 180ms ease;
+      }
+
+      .spec-svg .sg-click {
+        cursor: pointer;
+      }
+
+      @keyframes specSweep {
+        0% { transform: translateX(-180px); opacity: 0.18; }
+        80% { opacity: 0.18; }
+        100% { transform: translateX(580px); opacity: 0; }
+      }
+
+      /* Unified stage states (static/JS-off has no data-stage, so everything is full opacity) */
+      [data-stage] .sp-d1,
+      [data-stage] .sp-d2,
+      [data-stage] .sp-d3,
+      [data-stage] .sp-d4,
+      [data-stage] .sp-d5,
+      [data-stage] .sg-verify,
+      [data-stage] .sp-row3-lbl,
+      [data-stage] .sp-p0,
+      [data-stage] .sp-p1,
+      [data-stage] .sp-p2,
+      [data-stage] .sp-p3,
+      [data-stage] .sg-discard,
+      [data-stage] .sg-result {
+        opacity: 0.08;
+      }
+
+      /* Step 1: sequential draft pop-in */
+      [data-stage="d1"] .sp-d1,
+      [data-stage="d2"] .sp-d1, [data-stage="d2"] .sp-d2,
+      [data-stage="d3"] .sp-d1, [data-stage="d3"] .sp-d2, [data-stage="d3"] .sp-d3,
+      [data-stage="d4"] .sp-d1, [data-stage="d4"] .sp-d2, [data-stage="d4"] .sp-d3, [data-stage="d4"] .sp-d4,
+      [data-stage="d5"] .sp-d1, [data-stage="d5"] .sp-d2, [data-stage="d5"] .sp-d3, [data-stage="d5"] .sp-d4, [data-stage="d5"] .sp-d5,
+      [data-stage="pass"] .sp-d1, [data-stage="pass"] .sp-d2, [data-stage="pass"] .sp-d3, [data-stage="pass"] .sp-d4, [data-stage="pass"] .sp-d5,
+      [data-stage="out"] .sp-d1, [data-stage="out"] .sp-d2, [data-stage="out"] .sp-d3, [data-stage="out"] .sp-d4, [data-stage="out"] .sp-d5,
+      [data-stage="c0"] .sp-d1, [data-stage="c0"] .sp-d2, [data-stage="c0"] .sp-d3, [data-stage="c0"] .sp-d4, [data-stage="c0"] .sp-d5,
+      [data-stage="c1"] .sp-d1, [data-stage="c1"] .sp-d2, [data-stage="c1"] .sp-d3, [data-stage="c1"] .sp-d4, [data-stage="c1"] .sp-d5,
+      [data-stage="c2"] .sp-d1, [data-stage="c2"] .sp-d2, [data-stage="c2"] .sp-d3, [data-stage="c2"] .sp-d4, [data-stage="c2"] .sp-d5,
+      [data-stage="miss"] .sp-d1, [data-stage="miss"] .sp-d2, [data-stage="miss"] .sp-d3, [data-stage="miss"] .sp-d4 {
+        opacity: 1;
+      }
+
+      [data-stage="d1"] .sp-d1 rect,
+      [data-stage="d2"] .sp-d2 rect,
+      [data-stage="d3"] .sp-d3 rect,
+      [data-stage="d4"] .sp-d4 rect,
+      [data-stage="d5"] .sp-d5 rect {
+        stroke: var(--orange);
+        stroke-dasharray: none;
+        stroke-width: 1.5;
+      }
+
+      /* Step 2: parallel 6-slot main pass -> all 6 outputs arrive simultaneously */
+      [data-stage="pass"] .sg-verify,
+      [data-stage="out"] .sg-verify {
+        opacity: 1;
+      }
+      [data-stage="pass"] .sp-in-wires line,
+      [data-stage="pass"] .sp-in-wires path {
+        stroke: var(--orange);
+        stroke-width: 1.8;
+      }
+      [data-stage="pass"] .sp-sweep {
+        animation: specSweep 850ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      }
+
+      /* All 6 outputs arrive together at "out" in neutral unchecked style */
+      [data-stage="out"] .sp-row3-lbl,
+      [data-stage="out"] .sp-p0, [data-stage="out"] .sp-p1, [data-stage="out"] .sp-p2, [data-stage="out"] .sp-p3, [data-stage="out"] .sg-discard,
+      [data-stage="c0"] .sp-row3-lbl,
+      [data-stage="c0"] .sp-p0, [data-stage="c0"] .sp-p1, [data-stage="c0"] .sp-p2, [data-stage="c0"] .sp-p3, [data-stage="c0"] .sg-discard,
+      [data-stage="c1"] .sp-row3-lbl,
+      [data-stage="c1"] .sp-p0, [data-stage="c1"] .sp-p1, [data-stage="c1"] .sp-p2, [data-stage="c1"] .sp-p3, [data-stage="c1"] .sg-discard,
+      [data-stage="c2"] .sp-row3-lbl,
+      [data-stage="c2"] .sp-p0, [data-stage="c2"] .sp-p1, [data-stage="c2"] .sp-p2, [data-stage="c2"] .sp-p3, [data-stage="c2"] .sg-discard,
+      [data-stage="miss"] .sp-row3-lbl,
+      [data-stage="miss"] .sp-p0, [data-stage="miss"] .sp-p1, [data-stage="miss"] .sp-p2, [data-stage="miss"] .sp-p3 {
+        opacity: 1;
+      }
+
+      [data-stage="out"] .sp-p0 rect, [data-stage="out"] .sp-p1 rect, [data-stage="out"] .sp-p2 rect, [data-stage="out"] .sp-p3 rect,
+      [data-stage="c0"] .sp-p1 rect, [data-stage="c0"] .sp-p2 rect, [data-stage="c0"] .sp-p3 rect,
+      [data-stage="c1"] .sp-p2 rect, [data-stage="c1"] .sp-p3 rect,
+      [data-stage="c2"] .sp-p3 rect {
+        stroke: var(--hairline);
+        fill: var(--bg);
+        stroke-width: 1.2;
+      }
+      [data-stage="out"] .sp-chk,
+      [data-stage="c0"] .sp-p1 .sp-chk, [data-stage="c0"] .sp-p2 .sp-chk, [data-stage="c0"] .sp-p3 .sp-chk,
+      [data-stage="c1"] .sp-p2 .sp-chk, [data-stage="c1"] .sp-p3 .sp-chk,
+      [data-stage="c2"] .sp-p3 .sp-chk {
+        opacity: 0;
+      }
+      .spec-svg .sp-chk {
+        transition: opacity 180ms ease;
+      }
+
+      /* Step 3 & 4: left-to-right comparison across the already-computed outputs */
+      [data-stage="c0"] .sg-verify,
+      [data-stage="c1"] .sg-verify,
+      [data-stage="c2"] .sg-verify,
+      [data-stage="miss"] .sg-verify {
+        opacity: 0.45;
+      }
+
+      [data-stage="c0"] .sp-d1 rect,
+      [data-stage="c1"] .sp-d1 rect, [data-stage="c1"] .sp-d2 rect,
+      [data-stage="c2"] .sp-d1 rect, [data-stage="c2"] .sp-d2 rect, [data-stage="c2"] .sp-d3 rect,
+      [data-stage="miss"] .sp-d1 rect, [data-stage="miss"] .sp-d2 rect, [data-stage="miss"] .sp-d3 rect {
+        stroke: var(--orange);
+        stroke-dasharray: none;
+        stroke-width: 1.4;
+      }
+
+      [data-stage="c0"] .sp-p0 rect,
+      [data-stage="c1"] .sp-p1 rect,
+      [data-stage="c2"] .sp-p2 rect,
+      [data-stage="c0"] .sp-d1 rect,
+      [data-stage="c1"] .sp-d2 rect,
+      [data-stage="c2"] .sp-d3 rect {
+        stroke-width: 2.2;
+        fill: var(--surface);
+      }
+
+      [data-stage="miss"] .sp-d4 rect {
+        stroke: var(--text);
+        stroke-dasharray: none;
+        stroke-width: 1.6;
+      }
+      [data-stage="miss"] .sp-p3 rect {
+        stroke-width: 2.2;
+      }
+      [data-stage="miss"] .sp-d5 {
+        opacity: 0.25;
+      }
+      [data-stage="miss"] .sg-discard {
+        opacity: 0.55;
+      }
+      [data-stage="miss"] .sg-result {
+        opacity: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spec-svg .sg,
+        .spec-svg .sg rect,
+        .spec-svg .sg line,
+        .spec-svg .sg path {
+          transition: none;
+        }
+        [data-stage="pass"] .sp-sweep {
+          animation: none;
+        }
+      }
+
+      .spec-stepper {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+        margin-top: 0.75rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .spec-stepper[hidden] {
+        display: none;
+      }
+
+      .spec-transport,
+      .spec-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .spec-stepper button {
+        appearance: none;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-radius: 3px;
+        padding: 0.26rem 0.55rem;
+        font: 400 11.5px/1.3 var(--code);
+        color: var(--muted);
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      }
+
+      .spec-stepper button:hover {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+
+      .spec-stepper button.spec-play {
+        min-width: 6.1rem;
+        border-color: var(--orange);
+        color: var(--orange-ink);
+        font-weight: 600;
+      }
+
+      .spec-stepper button[aria-pressed="true"] {
+        border-color: var(--orange);
+        color: var(--orange-ink);
+        background: var(--surface);
+        font-weight: 600;
+      }
+
+      .spec-stepper button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      /* Single unified caption slot: swaps in place with zero vertical shift */
+      #spec-demo figcaption,
+      .spec-live-cap {
+        margin-top: 0.85rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--hairline);
+        font: 400 13px/1.5 var(--sans);
+        min-height: 3.1em;
+      }
+
+      .spec-live-cap {
+        display: none;
+        color: var(--text);
+      }
+
+      #spec-demo[data-stage] figcaption {
+        display: none;
+      }
+
+      #spec-demo[data-stage] .spec-live-cap {
+        display: block;
+      }
+
+      .race-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+        margin-top: 0.75rem;
+        padding-top: 0.7rem;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .race-bar[hidden] {
+        display: none;
+      }
+
+      .race-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .race-bar button {
+        appearance: none;
+        background: var(--bg);
+        border: 1px solid var(--orange);
+        border-radius: 3px;
+        padding: 0.28rem 0.65rem;
+        font: 600 11.5px/1.3 var(--code);
+        color: var(--orange-ink);
+        cursor: pointer;
+        transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      }
+
+      .race-bar button.race-reset {
+        border-color: var(--hairline);
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .race-bar button.race-reset:hover {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+
+      .race-bar button[hidden] {
+        display: none;
+      }
+
+      .race-bar button:hover {
+        background: var(--surface);
+      }
+
+      #spec-race svg {
+        cursor: pointer;
+      }
+
+      .race-bar button[data-race="toggle"] {
+        min-width: 8.25rem;
+      }
+
+      .race-streams {
+        flex: 1 0 100%;
+        display: grid;
+        gap: 0.3rem;
+        padding: 0.5rem 0.7rem;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-radius: 4px;
+        font: 400 13px/1.45 var(--code);
+      }
+
+      .race-stream {
+        display: grid;
+        grid-template-columns: 7.75rem 1fr;
+        gap: 0.5rem;
+        align-items: baseline;
+      }
+
+      .rs-lbl {
+        font: 600 11.5px/1.4 var(--sans);
+        color: var(--muted);
+      }
+
+      .race-stream-spec .rs-lbl {
+        color: var(--orange-ink);
+      }
+
+      .rs-text {
+        color: var(--text);
+        white-space: pre-wrap;
+      }
+
+      .rs-base {
+        color: var(--muted);
+      }
+
+      .race-stream-spec .rs-new {
+        color: var(--orange-ink);
+        font-weight: 600;
+      }
+
+      .rs-cur {
+        color: var(--faint);
+        margin-left: 1px;
+      }
+
+      .race-stream-spec .rs-cur {
+        color: var(--orange);
+      }
+
+      .rs-meta {
+        margin-left: 0.55rem;
+        font: 400 11.5px/1.4 var(--sans);
+        color: var(--faint);
+      }
+
+      .rs-meta.rs-done {
+        font-family: var(--code);
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .race-stream-spec .rs-meta.rs-done {
+        color: var(--orange-ink);
+      }
+
+      .rs-cur[hidden],
+      .rs-meta[hidden] {
+        display: none;
+      }
+
+      .rc-emitted,
+      .rc-saved {
+        transition: opacity 150ms ease;
+      }
+
+      [data-racing="true"] .rc-emitted {
+        opacity: 0.14;
+      }
+
+      [data-racing="true"] .rc-emitted.rc-on {
+        opacity: 1;
+      }
+
+      [data-racing="true"] .rc-saved {
+        opacity: 0.14;
+      }
+
+      [data-racing="true"] .rc-saved.rc-on {
+        opacity: 1;
+      }
+
+      .rc-playhead {
+        opacity: 0;
+        transition: opacity 150ms ease;
+      }
+
+      [data-racing="true"] .rc-playhead {
+        opacity: 1;
+      }
+
+      .article-nav {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 3.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .article-nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .article-nav a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--orange);
+      }
+
+      details.math-note {
+        margin: -0.35rem 0 1.4rem;
+        padding: 0.55rem 0.9rem;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 4px;
+        font: 400 14.5px/1.55 var(--sans);
+        color: var(--muted);
+      }
+
+      details.math-note summary {
+        cursor: pointer;
+        font: 500 13.5px/1.4 var(--sans);
+        color: var(--text);
+        user-select: none;
+      }
+
+      details.math-note[open] summary {
+        margin-bottom: 0.65rem;
+      }
+
+      details.math-note pre {
+        margin: 0.5rem 0 0.7rem;
+        padding: 0.7rem 0.85rem;
+        background: var(--bg);
+        font-size: 12.5px;
+      }
+
+      details.math-note p {
+        margin: 0 0 0.55rem;
+        font-size: 14px;
+      }
+
+      details.math-note p:last-child {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap article-page">
+      <header class="site-header">
+        <a class="home" href="/"><picture><source srcset="/images/avatar.webp" type="image/webp" /><img src="/images/avatar.jpg" alt="" width="32" height="32" decoding="async" /></picture>Luke Belliveau</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/blog/" aria-current="page">Blog</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <article>
+          <header class="article-header">
+            <h1>How speculative decoding works</h1>
+            <p class="subtitle">
+              Notes from making my inference server faster
+            </p>
+            <p class="meta">29 December 2026</p>
+          </header>
+
+          <p>
+            I wrote this explainer while working on
+            <a href="/blog/faster-local-deepseek/">pushing DeepSeek-V4.1-Flash
+            from 55 to 100 tok/s on my Mac Studio</a>. The numbers below come
+            from that M5 Ultra setup, but the mechanics apply to any LLM.
+          </p>
+
+          <h2>The memory-bandwidth wall</h2>
+          <p>
+            The first barrier in a standard one-token-at-a-time runner is a
+            hard memory bandwidth wall. Generating each token requires reading
+            ~14&nbsp;GB of active model weights from unified RAM.
+          </p>
+          <p>
+            At the M5 Ultra's 1TB/s memory bandwidth, a single forward pass
+            takes ~18ms, or about 55 tok/s. This leaves most of the GPU's
+            compute units idle as they wait on memory.
+          </p>
+          <p>
+            The way past that ~55&nbsp;tok/s memory-bandwidth wall is
+            <strong>speculative decoding</strong>, and the reason it works comes
+            down to a basic asymmetry in how GPUs do math.
+          </p>
+          <p>
+            When an LLM generates one token at a time (<strong>autoregressive
+            decoding</strong>), every layer performs a matrix-vector multiply.
+            The GPU streams gigabytes of weights across the memory bus,
+            multiplies each weight by a single value from your one token
+            vector, and moves on. Your 80 GPU cores finish the arithmetic
+            almost instantly and spend the rest of the 18 ms waiting on RAM.
+          </p>
+
+          <h2>Prefill, Decode, Matrices and Vectors</h2>
+          <p>
+            This autoregressive decoding step is a
+            "matrix-vector multiply" that we want to make faster by turning it
+            into a "matrix-matrix multiply". One example of a matrix-matrix
+            multiplication step is <strong>prefill</strong> — the step
+            before token generation ("<strong>decode</strong>") — when your
+            prompt is read by the model. Autoregressive decoding speed is only
+            about 55 tok/s, but <em>prefill</em> speed is closer to 4,000
+            tok/s. Since all of the <em>prompt</em> tokens are known up front,
+            the GPU loads each weight block from RAM once and multiplies it
+            against hundreds of tokens at the same time. This matrix-matrix
+            multiplication gets us much faster speeds than autoregressive
+            decoding's matrix-vector multiplication, over 50x faster.
+          </p>
+          <p>
+            Why does the GPU have to re-read those weights on every single
+            decode token instead of keeping them loaded? The active weights
+            for one token take ~14&nbsp;GB, while the fast cache sitting on
+            the GPU chip only holds a few tens of megabytes — so every token
+            has to stream the weights across the memory bus in small chunks,
+            use each chunk, and immediately overwrite it with the next. Once a
+            chunk is already loaded onto the chip, multiplying it against
+            multiple tokens instead of one is practically free.
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 208" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hardware schematic comparing autoregressive matrix-vector decode against batched matrix-matrix passes: off-chip RAM holds ~14 GB of active weights streamed across a ~1 TB/s memory bus into tens of megabytes of on-chip GPU cache in small chunks, where each loaded chunk is multiplied by either 1 token vector or N token vectors (hundreds in prefill, or a handful in speculative decoding) before being overwritten">
+              <!-- Track 1: Autoregressive (matrix-vector) -->
+              <text x="16" y="18" fill="var(--faint)" font-family="var(--code)" font-size="11">autoregressive decode · matrix-vector (1 token per weight load)</text>
+
+              <rect x="16" y="28" width="166" height="54" rx="4" fill="var(--surface)" stroke="var(--hairline)" />
+              <text x="99" y="49" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">Off-chip RAM</text>
+              <text x="99" y="67" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">~14 GB active weights</text>
+
+              <line x1="182" y1="55" x2="266" y2="55" stroke="var(--muted)" stroke-width="1.3" />
+              <path d="M261 50 L267 55 L261 60" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+              <text x="224" y="47" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~1 TB/s bus</text>
+              <text x="224" y="70" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~18 ms/tok</text>
+
+              <rect x="270" y="28" width="154" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="347" y="49" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">On-chip cache</text>
+              <text x="347" y="67" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="10">tens of MB (chunks)</text>
+
+              <text x="441" y="60" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="15" font-weight="600">×</text>
+
+              <!-- Single token vector strip -->
+              <rect x="476" y="31" width="12" height="36" rx="2" fill="var(--hairline)" stroke="var(--muted)" stroke-width="1" />
+              <text x="482" y="80" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">1 tok</text>
+
+              <line x1="518" y1="55" x2="552" y2="55" stroke="var(--muted)" stroke-width="1.3" />
+              <path d="M547 50 L553 55 L547 60" stroke="var(--muted)" stroke-width="1.3" fill="none" />
+
+              <rect x="558" y="28" width="246" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+              <text x="681" y="49" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">Use once, overwrite, repeat</text>
+              <text x="681" y="67" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="10">80 cores idle on RAM · ~55 tok/s</text>
+
+              <!-- Divider -->
+              <line x1="16" y1="100" x2="804" y2="100" stroke="var(--hairline)" stroke-width="1" />
+
+              <!-- Track 2: Prefill / Batched (matrix-matrix) -->
+              <text x="16" y="120" fill="var(--orange-ink)" font-family="var(--code)" font-size="11">prefill or batched verify · matrix-matrix (N tokens per weight load)</text>
+
+              <rect x="16" y="130" width="166" height="54" rx="4" fill="var(--surface)" stroke="var(--hairline)" />
+              <text x="99" y="151" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">Off-chip RAM</text>
+              <text x="99" y="169" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">same weights loaded</text>
+
+              <line x1="182" y1="157" x2="266" y2="157" stroke="var(--orange)" stroke-width="1.4" />
+              <path d="M261 152 L267 157 L261 162" stroke="var(--orange)" stroke-width="1.4" fill="none" />
+              <text x="224" y="149" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5">same bus trip</text>
+
+              <rect x="270" y="130" width="154" height="54" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.4" />
+              <text x="347" y="151" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12" font-weight="600">On-chip cache</text>
+              <text x="347" y="169" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">reuse loaded chunk</text>
+
+              <text x="441" y="162" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="15" font-weight="600">×</text>
+
+              <!-- N-token matrix strips -->
+              <g fill="var(--orange)" opacity="0.82">
+                <rect x="454" y="133" width="6" height="36" rx="1.5" />
+                <rect x="462" y="133" width="6" height="36" rx="1.5" />
+                <rect x="470" y="133" width="6" height="36" rx="1.5" />
+                <rect x="478" y="133" width="6" height="36" rx="1.5" />
+                <rect x="486" y="133" width="6" height="36" rx="1.5" />
+                <rect x="504" y="133" width="6" height="36" rx="1.5" opacity="0.65" />
+              </g>
+              <text x="498" y="154" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="10" font-weight="600">…</text>
+              <text x="482" y="182" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5" font-weight="600">N tokens</text>
+
+              <line x1="518" y1="157" x2="552" y2="157" stroke="var(--orange)" stroke-width="1.4" />
+              <path d="M547 152 L553 157 L547 162" stroke="var(--orange)" stroke-width="1.4" fill="none" />
+
+              <rect x="558" y="130" width="246" height="54" rx="4" fill="var(--surface)" stroke="var(--orange)" stroke-width="1.4" />
+              <text x="681" y="151" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12" font-weight="600">Same load, N× the work</text>
+              <text x="681" y="169" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">hundreds (prefill) · handful (spec)</text>
+            </svg>
+            <figcaption>
+              Because on-chip cache is measured in megabytes while each token
+              touches ~14&nbsp;GB of weights, the GPU streams weights in small
+              chunks and overwrites them as it goes. Reusing each loaded chunk
+              across <em>N</em> tokens turns RAM wait time into throughput —
+              hundreds of prompt tokens at once during prefill
+              (~4,000&nbsp;tok/s), or a small batch of guessed tokens during
+              speculative decoding (~100&nbsp;tok/s).
+            </figcaption>
+          </figure>
+
+          <p>
+            We'll never reach prefill speeds in the decode step, because
+            prefill's input tokens are already there in the prompt, and the
+            decode step is dependent on tokens that must first be generated.
+            But <strong>speculative decoding</strong> is a method to get some
+            "matrix-matrix" movement into the decode step.
+          </p>
+          <p>
+            When I was learning about this, I'd always fall into a trap of
+            thinking that the draft model's predictions somehow "replace" the
+            main model to generate cheaper predictions. This is the wrong way
+            to think about it. <strong>The full 40-layer model still runs on
+            every emitted token.</strong>
+          </p>
+          <p>
+            What the tiny 3-layer draft model gets you is <em>cheap starting
+            points.</em> You can't run the full 40-layer model without input
+            tokens, and guessing the next 5 tokens gives you more inputs up
+            front in just 3ms.
+          </p>
+          <p>
+            So: instead of waiting 18ms for <code>token 1</code> to
+            finish just to get an input for <code>token 2</code>, you pack the last
+            confirmed token and the next 5 "draft tokens" into one forward
+            pass of the 40-layer model; reusing each weight chunk loaded
+            on-chip across all 6 token slots in parallel. Every consecutive
+            guess the main model agrees with is a token you didn't have to
+            wait a separate 18ms pass to start.
+          </p>
+          <p>
+            Because transformers use causal attention (each slot only sees
+            tokens to its left), this single pass checks every guess in
+            parallel.
+          </p>
+          <p>
+            Each slot predicts the token <em>after</em>
+            its own prefix: slot 0 predicts what comes after the last
+            confirmed token (checking guess #1); slot 1 assumes guess #1 was
+            right (checking guess #2); slot 2 assumes guesses #1 and #2 were
+            right (checking guess #3), and so on. You walk left-to-right
+            comparing the draft against the main model's picks. Every match is
+            kept. At the first mismatch, you emit the main model's token
+            instead, discard the remaining guesses, and rewind the KV cache
+            back to that point.
+          </p>
+
+          <figure class="breakout plate" id="spec-demo">
+            <svg class="spec-svg" viewBox="0 0 820 314" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step-by-step diagram of one speculative decoding round across slots 0 through 5: draft model guesses 5 tokens in ~3ms, main 40-layer model checks all 6 slots in one parallel forward pass, left-to-right check accepts matching prefix, emits correction at first mismatch, and trims remaining draft slots">
+              <defs>
+                <clipPath id="spec-verify-clip">
+                  <rect x="208" y="110" width="578" height="44" rx="4" />
+                </clipPath>
+              </defs>
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">one speculative round · draft 5 tokens, verify all 6 slots in a single 40-layer pass</text>
+
+              <!-- Column slot headers (always visible anchor across all steps) -->
+              <g fill="var(--faint)" font-family="var(--code)" font-size="9.5" text-anchor="middle">
+                <text x="252" y="40">slot 0</text>
+                <text x="350" y="40">slot 1</text>
+                <text x="448" y="40">slot 2</text>
+                <text x="546" y="40">slot 3</text>
+                <text x="644" y="40">slot 4</text>
+                <text x="742" y="40">slot 5</text>
+              </g>
+
+              <!-- Step 1: Draft -->
+              <g class="sg sg-draft sg-click" data-jump="1">
+                <g class="sg sg-draft-base">
+                  <text x="16" y="62" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">1. Draft (~3 ms)</text>
+                  <text x="16" y="78" fill="var(--faint)" font-family="var(--sans)" font-size="11">3-layer DSpark guesses 5 ahead</text>
+
+                  <rect x="208" y="48" width="88" height="36" rx="4" fill="var(--surface)" stroke="var(--muted)" />
+                  <text x="252" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">confirmed</text>
+                  <text x="252" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"I"</text>
+                </g>
+
+                <g class="sg sg-draft-match">
+                  <g class="sg sp-d1">
+                    <rect x="306" y="48" width="88" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+                    <text x="350" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">draft 1</text>
+                    <text x="350" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5">"went"</text>
+                  </g>
+
+                  <g class="sg sp-d2">
+                    <rect x="404" y="48" width="88" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+                    <text x="448" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">draft 2</text>
+                    <text x="448" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5">"to"</text>
+                  </g>
+
+                  <g class="sg sp-d3">
+                    <rect x="502" y="48" width="88" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+                    <text x="546" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">draft 3</text>
+                    <text x="546" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5">"the"</text>
+                  </g>
+                </g>
+
+                <g class="sg sg-draft-tail sg-draft-miss sp-d4">
+                  <rect x="600" y="48" width="88" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+                  <text x="644" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">draft 4</text>
+                  <text x="644" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5">"store"</text>
+                </g>
+
+                <g class="sg sg-draft-tail sg-draft-drop sp-d5">
+                  <rect x="698" y="48" width="88" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" />
+                  <text x="742" y="63" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">draft 5</text>
+                  <text x="742" y="77" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5">"for"</text>
+                </g>
+              </g>
+
+              <!-- Step 2: Single parallel forward pass -->
+              <g class="sg sg-verify sg-click" data-jump="2">
+                <g class="sp-in-wires" stroke="var(--muted)" stroke-width="1.2" fill="none">
+                  <line x1="252" y1="84" x2="252" y2="107" />
+                  <path d="M248.5 103.5 L252 108 L255.5 103.5" />
+                  <line x1="350" y1="84" x2="350" y2="107" />
+                  <path d="M346.5 103.5 L350 108 L353.5 103.5" />
+                  <line x1="448" y1="84" x2="448" y2="107" />
+                  <path d="M444.5 103.5 L448 108 L451.5 103.5" />
+                  <line x1="546" y1="84" x2="546" y2="107" />
+                  <path d="M542.5 103.5 L546 108 L549.5 103.5" />
+                  <line x1="644" y1="84" x2="644" y2="107" />
+                  <path d="M640.5 103.5 L644 108 L647.5 103.5" />
+                  <line x1="742" y1="84" x2="742" y2="107" />
+                  <path d="M738.5 103.5 L742 108 L745.5 103.5" />
+                </g>
+
+                <text x="16" y="128" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">2. Main model pass</text>
+                <text x="16" y="144" fill="var(--faint)" font-family="var(--sans)" font-size="11">40 layers · 1 parallel pass</text>
+
+                <rect x="208" y="110" width="578" height="44" rx="4" fill="var(--surface)" stroke="var(--orange)" stroke-width="1.4" />
+                <rect class="sp-sweep" x="208" y="110" width="180" height="44" fill="var(--orange)" opacity="0" clip-path="url(#spec-verify-clip)" />
+                <text x="497" y="129" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Full 40-layer model runs all 6 slots in 1 matrix-matrix pass</text>
+                <text x="497" y="146" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10.5">reuses loaded weight chunks across all 6 inputs · outputs 6 next-token predictions</text>
+              </g>
+
+              <!-- Step 3: Output & compare (slots 0..2) -->
+              <g class="sg sg-accept sg-click" data-jump="3">
+                <g class="sg sp-row3-lbl">
+                  <text x="16" y="194" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">3. Output &amp; compare</text>
+                  <text x="16" y="210" fill="var(--faint)" font-family="var(--sans)" font-size="11">each slot predicts next word</text>
+                </g>
+
+                <g class="sg sp-p0">
+                  <line x1="252" y1="154" x2="252" y2="175" stroke="var(--muted)" stroke-width="1.2" />
+                  <path d="M248.5 171.5 L252 176 L255.5 171.5" stroke="var(--muted)" stroke-width="1.2" fill="none" />
+                  <rect x="208" y="178" width="88" height="44" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.4" />
+                  <text x="252" y="195" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"went"</text>
+                  <text class="sp-chk" x="252" y="213" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5" font-weight="600">✓ == draft 1</text>
+                </g>
+
+                <g class="sg sp-p1">
+                  <line x1="350" y1="154" x2="350" y2="175" stroke="var(--muted)" stroke-width="1.2" />
+                  <path d="M346.5 171.5 L350 176 L353.5 171.5" stroke="var(--muted)" stroke-width="1.2" fill="none" />
+                  <rect x="306" y="178" width="88" height="44" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.4" />
+                  <text x="350" y="195" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"to"</text>
+                  <text class="sp-chk" x="350" y="213" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5" font-weight="600">✓ == draft 2</text>
+                </g>
+
+                <g class="sg sp-p2">
+                  <line x1="448" y1="154" x2="448" y2="175" stroke="var(--muted)" stroke-width="1.2" />
+                  <path d="M444.5 171.5 L448 176 L451.5 171.5" stroke="var(--muted)" stroke-width="1.2" fill="none" />
+                  <rect x="404" y="178" width="88" height="44" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.4" />
+                  <text x="448" y="195" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"the"</text>
+                  <text class="sp-chk" x="448" y="213" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5" font-weight="600">✓ == draft 3</text>
+                </g>
+              </g>
+
+              <!-- Step 4: Mismatch + discard + result -->
+              <g class="sg sg-mismatch sg-click sp-p3" data-jump="4">
+                <line x1="546" y1="154" x2="546" y2="175" stroke="var(--muted)" stroke-width="1.2" />
+                <path d="M542.5 171.5 L546 176 L549.5 171.5" stroke="var(--muted)" stroke-width="1.2" fill="none" />
+                <rect x="502" y="178" width="88" height="44" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="1.3" />
+                <text x="546" y="195" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="11.5" font-weight="600">"park"</text>
+                <text class="sp-chk" x="546" y="213" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="9.5">✗ != draft 4</text>
+              </g>
+
+              <g class="sg sg-discard sg-click" data-jump="4">
+                <g stroke="var(--muted)" stroke-width="1.2" fill="none">
+                  <line x1="644" y1="154" x2="644" y2="175" />
+                  <path d="M640.5 171.5 L644 176 L647.5 171.5" />
+                  <line x1="742" y1="154" x2="742" y2="175" />
+                  <path d="M738.5 171.5 L742 176 L745.5 171.5" />
+                </g>
+                <rect x="600" y="178" width="88" height="44" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" opacity="0.6" />
+                <text x="644" y="204" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">discarded</text>
+
+                <rect x="698" y="178" width="88" height="44" rx="4" fill="var(--bg)" stroke="var(--hairline)" stroke-dasharray="3 2" opacity="0.6" />
+                <text x="742" y="204" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">discarded</text>
+              </g>
+
+              <g class="sg sg-result sg-click" data-jump="4">
+                <rect x="208" y="244" width="578" height="52" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+                <text x="224" y="265" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12" font-weight="600">Result: 4 tokens emitted ("went", "to", "the", "park") in 1 forward pass</text>
+                <text x="224" y="284" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">KV cache rewinds 2 slots; next round drafts from "park".</text>
+              </g>
+            </svg>
+            <div class="spec-stepper" hidden>
+              <div class="spec-transport">
+                <button type="button" data-play="toggle" class="spec-play">▶ Play</button>
+                <button type="button" data-dir="-1" aria-label="Previous step">←</button>
+                <button type="button" data-dir="1" aria-label="Next step">→</button>
+              </div>
+              <div class="spec-tabs" role="group" aria-label="Speculative decoding stage">
+                <button type="button" data-set="1">1. Draft</button>
+                <button type="button" data-set="2">2. Main pass</button>
+                <button type="button" data-set="3">3. Compare</button>
+                <button type="button" data-set="4">4. Mismatch</button>
+                <button type="button" data-set="all">All</button>
+              </div>
+            </div>
+            <div class="spec-live-cap"></div>
+            <figcaption>
+              Each slot predicts the token after its own prefix. Even when a
+              draft misses partway through, you still emit every accepted guess
+              plus the main model's own correction at the mismatch.
+            </figcaption>
+          </figure>
+
+          <p>
+            Putting that exact 3-step round (<strong>1. Draft</strong> →
+            <strong>2. Main pass</strong> → <strong>3. Output</strong>) on a
+            millisecond clock against plain autoregressive decoding shows the
+            payoff. On a standard dense model, reusing the same ~14&nbsp;GB
+            weight load across all 6 slots takes essentially the same
+            ~18&nbsp;ms as 1 token — finishing all 4 words in ~21&nbsp;ms,
+            right after autoregressive decoding finishes word 1:
+          </p>
+
+          <figure class="breakout plate" id="spec-race">
+            <svg viewBox="0 0 820 228" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wall-clock timeline producing the same 4 words (went, to, the, park) starting from confirmed token I: autoregressive decoding takes four sequential 18ms RAM loads totaling 72ms, while speculative decoding on a standard dense model takes a 3ms draft plus one 18ms parallel pass reusing the same ~14 GB RAM load across all 6 slots totaling 21ms — saving 51ms">
+              <text x="16" y="18" fill="var(--faint)" font-family="var(--code)" font-size="11">input: "I" → output: ("went", "to", "the", "park") · standard dense model</text>
+              <text class="rc-clock" x="796" y="18" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="11">0–72 ms scale</text>
+
+              <!-- Time axis labels + vertical gridlines (x=196..796 = 600px for 0..72ms => 8.3333 px/ms) -->
+              <g fill="var(--faint)" font-family="var(--code)" font-size="9.5" text-anchor="middle">
+                <text x="196" y="39" text-anchor="start" fill="var(--text)" font-weight="600">0 ms · start: "I"</text>
+                <text x="346" y="39">18 ms</text>
+                <text x="496" y="39">36 ms</text>
+                <text x="646" y="39">54 ms</text>
+                <text x="796" y="39">72 ms</text>
+              </g>
+              <g stroke="var(--hairline)" stroke-width="1" stroke-dasharray="2 3">
+                <line x1="196" y1="45" x2="196" y2="212" />
+                <line x1="346" y1="45" x2="346" y2="212" />
+                <line x1="496" y1="45" x2="496" y2="212" />
+                <line x1="646" y1="45" x2="646" y2="212" />
+                <line x1="796" y1="45" x2="796" y2="212" />
+              </g>
+
+              <!-- Track 1: Autoregressive (4 x 18ms = 72ms) -->
+              <text x="16" y="70" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">Autoregressive</text>
+              <text x="16" y="86" fill="var(--faint)" font-family="var(--sans)" font-size="11">4 sequential passes</text>
+              <text x="16" y="101" fill="var(--muted)" font-family="var(--code)" font-size="10">72 ms (4 RAM trips)</text>
+
+              <!-- Progress fill rects for Track 1 -->
+              <rect class="rc-fill-a1" x="196" y="54" width="0" height="40" rx="3" fill="var(--hairline)" />
+              <rect class="rc-fill-a2" x="346" y="54" width="0" height="40" rx="3" fill="var(--hairline)" />
+              <rect class="rc-fill-a3" x="496" y="54" width="0" height="40" rx="3" fill="var(--hairline)" />
+              <rect class="rc-fill-a4" x="646" y="54" width="0" height="40" rx="3" fill="var(--hairline)" />
+
+              <rect x="196" y="54" width="148" height="40" rx="3" fill="var(--surface)" fill-opacity="0.55" stroke="var(--hairline)" />
+              <text x="270" y="71" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10">pass 1 · in: "I"</text>
+              <text x="270" y="85" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~14 GB RAM · 18 ms</text>
+
+              <rect x="346" y="54" width="148" height="40" rx="3" fill="var(--surface)" fill-opacity="0.55" stroke="var(--hairline)" />
+              <text x="420" y="71" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10">pass 2 · in: "went"</text>
+              <text x="420" y="85" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~14 GB RAM · 18 ms</text>
+
+              <rect x="496" y="54" width="148" height="40" rx="3" fill="var(--surface)" fill-opacity="0.55" stroke="var(--hairline)" />
+              <text x="570" y="71" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10">pass 3 · in: "to"</text>
+              <text x="570" y="85" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~14 GB RAM · 18 ms</text>
+
+              <rect x="646" y="54" width="150" height="40" rx="3" fill="var(--surface)" fill-opacity="0.55" stroke="var(--hairline)" />
+              <text x="721" y="71" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10">pass 4 · in: "the"</text>
+              <text x="721" y="85" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="9.5">~14 GB RAM · 18 ms</text>
+
+              <!-- Emitted token hairline ticks on Track 1 -->
+              <g class="rc-emitted rc-a1">
+                <line x1="344" y1="94" x2="344" y2="112" stroke="var(--muted)" stroke-width="1.2" />
+                <text x="338" y="110" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="10">out: "went"</text>
+              </g>
+              <g class="rc-emitted rc-a2">
+                <line x1="494" y1="94" x2="494" y2="112" stroke="var(--muted)" stroke-width="1.2" />
+                <text x="488" y="110" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="10">out: "to"</text>
+              </g>
+              <g class="rc-emitted rc-a3">
+                <line x1="644" y1="94" x2="644" y2="112" stroke="var(--muted)" stroke-width="1.2" />
+                <text x="638" y="110" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="10">out: "the"</text>
+              </g>
+              <g class="rc-emitted rc-a4">
+                <line x1="796" y1="94" x2="796" y2="112" stroke="var(--muted)" stroke-width="1.2" />
+                <text x="790" y="110" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="10">out: "park"</text>
+              </g>
+
+              <!-- Divider -->
+              <line x1="16" y1="126" x2="804" y2="126" stroke="var(--hairline)" stroke-width="1" />
+
+              <!-- Track 2: Speculative (3ms draft + 18ms parallel pass = 21ms) -->
+              <text x="16" y="156" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12" font-weight="600">Speculative</text>
+              <text x="16" y="172" fill="var(--muted)" font-family="var(--sans)" font-size="11">draft inputs + 1 pass</text>
+              <text x="16" y="187" fill="var(--orange-ink)" font-family="var(--code)" font-size="10" font-weight="600">~21 ms (1 RAM trip)</text>
+
+              <!-- Progress fill rects for Track 2 -->
+              <rect class="rc-fill-b0" x="196" y="140" width="0" height="40" rx="3" fill="var(--orange)" opacity="0.28" />
+              <rect class="rc-fill-b1" x="221" y="140" width="0" height="40" rx="3" fill="var(--orange)" opacity="0.22" />
+
+              <!-- 3ms draft sliver (23px wide) -->
+              <rect x="196" y="140" width="23" height="40" rx="3" fill="var(--orange)" fill-opacity="0.18" stroke="var(--orange)" stroke-width="1.3" />
+              <text x="207.5" y="163" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="8.5" font-weight="600">3ms</text>
+
+              <!-- 18ms parallel pass (exact same 150px width as 1 autoregressive pass: x=221..371) -->
+              <rect x="221" y="140" width="150" height="40" rx="3" fill="var(--orange)" fill-opacity="0.08" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="296" y="157" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="10.5" font-weight="600">2. Main pass (6 slots)</text>
+              <text x="296" y="172" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="9.5">~14 GB RAM · 18 ms</text>
+
+              <!-- Saved time zone (21..72ms: x=377..796) -->
+              <g class="rc-saved">
+                <rect x="377" y="140" width="419" height="40" rx="3" fill="var(--bg)" stroke="var(--orange)" stroke-dasharray="3 3" stroke-opacity="0.55" />
+                <text x="586.5" y="157" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="11.5" font-weight="600">~51 ms saved — all 4 words done right after pass 1</text>
+                <text x="586.5" y="172" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">same 18 ms RAM load as 1 token, reused across all 6 slots</text>
+              </g>
+
+              <!-- Emitted token hairline ticks on Track 2 -->
+              <g class="rc-emitted rc-b0">
+                <path d="M207.5 180 V193 H216" stroke="var(--orange)" stroke-width="1.2" fill="none" />
+                <text x="220" y="196" text-anchor="start" fill="var(--muted)" font-family="var(--code)" font-size="10">1. Draft (5 guesses)</text>
+              </g>
+              <g class="rc-emitted rc-b1">
+                <line x1="371" y1="180" x2="371" y2="198" stroke="var(--orange)" stroke-width="1.4" />
+                <text x="377" y="196" text-anchor="start" fill="var(--orange-ink)" font-family="var(--code)" font-size="10" font-weight="600">3. Output (21 ms): "went" "to" "the" "park" ✓</text>
+              </g>
+
+              <!-- Vertical playhead line (visible only during playback/pause) -->
+              <line class="rc-playhead" x1="196" y1="44" x2="196" y2="212" stroke="var(--orange)" stroke-width="1.6" />
+            </svg>
+            <div class="race-bar" hidden>
+              <div class="race-controls">
+                <button type="button" data-race="toggle">▶ Play race</button>
+                <button type="button" data-race="reset" class="race-reset" hidden>↺ Reset</button>
+              </div>
+              <div class="race-streams">
+                <div class="race-stream">
+                  <span class="rs-lbl">Autoregressive</span>
+                  <span class="rs-text"><span class="rs-base">I</span><span class="rs-new" data-rs="auto-new"> went to the park</span><span class="rs-cur" data-rs="auto-cur" hidden>▌</span><span class="rs-meta rs-done" data-rs="auto-meta">✓ 72 ms</span></span>
+                </div>
+                <div class="race-stream race-stream-spec">
+                  <span class="rs-lbl">Speculative</span>
+                  <span class="rs-text"><span class="rs-base">I</span><span class="rs-new" data-rs="spec-new"> went to the park</span><span class="rs-cur" data-rs="spec-cur" hidden>▌</span><span class="rs-meta rs-done" data-rs="spec-meta">✓ 21 ms</span></span>
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              Speculative decoding still pays the exact same ~18&nbsp;ms /
+              ~14&nbsp;GB RAM load, but only once&nbsp;across all 6 slots
+              instead of four separate times.
+            </figcaption>
+          </figure>
+
+          <h2>Note on Mixture-of-Experts (MoE): Slower speculative boost, much faster overall</h2>
+          <p>
+            If checking 6 slots really took ~18&nbsp;ms just like 1 token,
+            speculative decoding would push our speed from ~55&nbsp;tok/s up
+            toward ~190&nbsp;tok/s. On a standard <strong>dense
+            model,</strong> where every token runs through the exact same
+            weights, checking 6 tokens really does take barely longer than
+            checking 1.
+          </p>
+          <p>
+            DeepSeek-V4.1-Flash, however, is a <strong>Mixture-of-Experts
+            (MoE)</strong> model: instead of one giant feed-forward block per
+            layer, each of its 40 layers holds <strong>384 small expert
+            sub-networks</strong>, and any single token only activates
+            <strong>6</strong> of them (alongside the shared attention and
+            dense layers).
+          </p>
+          <p>
+            Overall, MoE is dramatically faster than an equally large dense
+            model. DeepSeek's 4-bit weights take <strong>~300 GB</strong> in
+            GPU RAM, which would crawl at ~<strong>3&nbsp;tok/s</strong> if
+            every token had to stream all of them. Activating just 6 of 384
+            experts shrinks each single-token step to
+            <strong>~14&nbsp;GB</strong>, which brings us to around
+            <strong>55&nbsp;tok/s.</strong>
+          </p>
+          <p>
+            Where MoE costs you is the speculative-decoding multiplier when
+            you bundle 6 tokens together:
+          </p>
+
+          <figure class="breakout plate" id="moe-plate">
+            <svg viewBox="0 0 820 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of dense vs Mixture-of-Experts parallel verification: on a dense model 1 token and 6 tokens load the exact same weights (~18ms), whereas on DeepSeek MoE 1 token activates 6 of 384 experts (~18ms) and 6 tokens activate overlapping subsets of experts so shared layers load once while the wider expert union takes roughly 2x (~36ms, not 6x)">
+              <!-- Left panel: Standard dense model -->
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">standard dense model · all weights shared</text>
+              <rect x="16" y="30" width="368" height="206" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+
+              <!-- Dense: 1 token -->
+              <text x="32" y="57" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">1 token</text>
+              <rect x="32" y="67" width="246" height="30" rx="3" fill="var(--hairline)" />
+              <text x="155" y="86" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10.5">100% of layer weights (~14 GB)</text>
+              <text x="366" y="86" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="11">~18 ms</text>
+
+              <!-- Dense: 6 tokens -->
+              <text x="32" y="123" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">6 tokens at once</text>
+              <rect x="32" y="133" width="246" height="30" rx="3" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.3" />
+              <text x="155" y="152" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="10.5">same 100% reused across all 6</text>
+              <text x="366" y="152" text-anchor="end" fill="var(--text)" font-family="var(--code)" font-size="11" font-weight="600">~18–20 ms</text>
+
+              <!-- Dense summary -->
+              <rect x="32" y="178" width="336" height="44" rx="4" fill="var(--surface)" stroke="var(--hairline)" />
+              <text x="200" y="197" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="11.5" font-weight="600">Same RAM load (~1×) for 6 tokens</text>
+              <text x="200" y="213" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">4 words: 3 ms + ~18 ms = ~21 ms</text>
+
+              <!-- Right panel: DeepSeek MoE -->
+              <text x="408" y="20" fill="var(--orange-ink)" font-family="var(--code)" font-size="11">deepseek-v4.1-flash (MoE) · 6 of 384 experts per token</text>
+              <rect x="408" y="30" width="396" height="206" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+
+              <!-- MoE: 1 token -->
+              <text x="424" y="57" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="600">1 token</text>
+              <text x="713" y="57" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="9.5">6 of 384 experts (~4.5 GB)</text>
+
+              <!-- Shared block + sparse expert grid (2 rows x 16 cells) -->
+              <rect x="424" y="67" width="60" height="30" rx="3" fill="var(--hairline)" />
+              <text x="454" y="80" text-anchor="middle" fill="var(--text)" font-family="var(--code)" font-size="9">shared</text>
+              <text x="454" y="92" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="8.5">~9.5 GB</text>
+
+              <!-- 2x16 expert cells: x=492..714 (14px pitch, 11x12px rects) · 6 lit for 1 token -->
+              <g fill="var(--surface)" stroke="var(--hairline)" stroke-width="0.9">
+                <!-- Row 0 (3 lit) -->
+                <rect x="492" y="68" width="11" height="12" rx="1.5" />
+                <rect x="506" y="68" width="11" height="12" rx="1.5" />
+                <rect x="520" y="68" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="534" y="68" width="11" height="12" rx="1.5" />
+                <rect x="548" y="68" width="11" height="12" rx="1.5" />
+                <rect x="562" y="68" width="11" height="12" rx="1.5" />
+                <rect x="576" y="68" width="11" height="12" rx="1.5" />
+                <rect x="590" y="68" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="604" y="68" width="11" height="12" rx="1.5" />
+                <rect x="618" y="68" width="11" height="12" rx="1.5" />
+                <rect x="632" y="68" width="11" height="12" rx="1.5" />
+                <rect x="646" y="68" width="11" height="12" rx="1.5" />
+                <rect x="660" y="68" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="674" y="68" width="11" height="12" rx="1.5" />
+                <rect x="688" y="68" width="11" height="12" rx="1.5" />
+                <rect x="702" y="68" width="11" height="12" rx="1.5" />
+                <!-- Row 1 (3 lit) -->
+                <rect x="492" y="84" width="11" height="12" rx="1.5" />
+                <rect x="506" y="84" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="520" y="84" width="11" height="12" rx="1.5" />
+                <rect x="534" y="84" width="11" height="12" rx="1.5" />
+                <rect x="548" y="84" width="11" height="12" rx="1.5" />
+                <rect x="562" y="84" width="11" height="12" rx="1.5" />
+                <rect x="576" y="84" width="11" height="12" rx="1.5" />
+                <rect x="590" y="84" width="11" height="12" rx="1.5" />
+                <rect x="604" y="84" width="11" height="12" rx="1.5" />
+                <rect x="618" y="84" width="11" height="12" rx="1.5" />
+                <rect x="632" y="84" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="646" y="84" width="11" height="12" rx="1.5" />
+                <rect x="660" y="84" width="11" height="12" rx="1.5" />
+                <rect x="674" y="84" width="11" height="12" rx="1.5" />
+                <rect x="688" y="84" width="11" height="12" rx="1.5" fill="var(--muted)" stroke="var(--muted)" />
+                <rect x="702" y="84" width="11" height="12" rx="1.5" />
+              </g>
+              <text x="788" y="86" text-anchor="end" fill="var(--muted)" font-family="var(--code)" font-size="11">~18 ms</text>
+
+              <!-- MoE: 6 tokens -->
+              <text x="424" y="123" fill="var(--orange-ink)" font-family="var(--sans)" font-size="12" font-weight="600">6 tokens at once</text>
+              <text x="713" y="123" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5">~26 of 384 experts (~20 GB)</text>
+
+              <rect x="424" y="133" width="60" height="30" rx="3" fill="var(--surface)" stroke="var(--orange)" stroke-width="1.3" />
+              <text x="454" y="146" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="8.5" font-weight="600">shared 1×</text>
+              <text x="454" y="158" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="8.5">~9.5 GB</text>
+
+              <!-- 12 lit (6 overlapping + 6 additional across the other 5 tokens) -->
+              <g fill="var(--surface)" stroke="var(--hairline)" stroke-width="0.9">
+                <!-- Row 0 (6 lit) -->
+                <rect x="492" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="506" y="134" width="11" height="12" rx="1.5" />
+                <rect x="520" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="534" y="134" width="11" height="12" rx="1.5" />
+                <rect x="548" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="562" y="134" width="11" height="12" rx="1.5" />
+                <rect x="576" y="134" width="11" height="12" rx="1.5" />
+                <rect x="590" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="604" y="134" width="11" height="12" rx="1.5" />
+                <rect x="618" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="632" y="134" width="11" height="12" rx="1.5" />
+                <rect x="646" y="134" width="11" height="12" rx="1.5" />
+                <rect x="660" y="134" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="674" y="134" width="11" height="12" rx="1.5" />
+                <rect x="688" y="134" width="11" height="12" rx="1.5" />
+                <rect x="702" y="134" width="11" height="12" rx="1.5" />
+                <!-- Row 1 (6 lit) -->
+                <rect x="492" y="150" width="11" height="12" rx="1.5" />
+                <rect x="506" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="520" y="150" width="11" height="12" rx="1.5" />
+                <rect x="534" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="548" y="150" width="11" height="12" rx="1.5" />
+                <rect x="562" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="576" y="150" width="11" height="12" rx="1.5" />
+                <rect x="590" y="150" width="11" height="12" rx="1.5" />
+                <rect x="604" y="150" width="11" height="12" rx="1.5" />
+                <rect x="618" y="150" width="11" height="12" rx="1.5" />
+                <rect x="632" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="646" y="150" width="11" height="12" rx="1.5" />
+                <rect x="660" y="150" width="11" height="12" rx="1.5" />
+                <rect x="674" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="688" y="150" width="11" height="12" rx="1.5" fill="var(--orange)" stroke="var(--orange)" />
+                <rect x="702" y="150" width="11" height="12" rx="1.5" />
+              </g>
+              <text x="788" y="152" text-anchor="end" fill="var(--orange-ink)" font-family="var(--code)" font-size="11" font-weight="600">~36 ms</text>
+
+              <!-- MoE summary -->
+              <rect x="424" y="178" width="364" height="44" rx="4" fill="var(--surface)" stroke="var(--orange)" />
+              <text x="606" y="197" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--sans)" font-size="11.5" font-weight="600">Shared layers 1× + wider expert union ≈ ~2× (not 6×)</text>
+              <text x="606" y="213" text-anchor="middle" fill="var(--muted)" font-family="var(--code)" font-size="10">4 words on DeepSeek: 3 ms + ~36 ms = ~39 ms (~103 tok/s)</text>
+            </svg>
+            <figcaption>
+              MoE pass cost: Shared layers still stream once for free, while 6
+              different tokens activate overlapping subsets of the 384
+              experts.
+            </figcaption>
+          </figure>
+
+          <p>
+            Even with that ~2× MoE pass cost, our 4-word round still drops
+            from 72&nbsp;ms down to ~39&nbsp;ms, or an improvement of 55 to
+            103 tok/s. With some algebra, we can set a clear break-even rule:
+            on DeepSeek, speculative decoding comes out ahead as long as each
+            round emits over 2.2 tokens on average (at least 1–2 accepted
+            guesses, plus the main model's own token).
+          </p>
+
+          <details class="math-note">
+            <summary>Some algebra</summary>
+            <p>
+              Let <code>k</code> be the number of tokens emitted in one round
+              (accepted draft guesses + the main model's 1 correction token).
+              Speculative decoding beats plain 18&nbsp;ms/token decoding
+              whenever its average time per token is lower:
+            </p>
+            <pre><code>round cost = 3 ms (draft) + 36 ms (pass) = 39 ms
+break-even:  39 ms / k &lt; 18 ms
+          →  k &gt; 39 / 18 ≈ 2.17 tokens/round</code></pre>
+            <p>
+              Since every round always emits at least 1 token from the main
+              model, <code>k &gt; 2.17</code> means averaging more than
+              <strong>1.2 accepted guesses per round</strong>. (For
+              comparison, on a dense model where the 6-slot pass stays
+              ~18&nbsp;ms, a round costs ~21&nbsp;ms and break-even drops to
+              <code>k &gt; 21 / 18 ≈ 1.17</code> tokens/round.)
+            </p>
+          </details>
+
+          <p>
+            To see how this plays out in practice — and what broke when we
+            tried to keep DeepSeek above that 2.2-token threshold on real
+            chat and coding traffic — read
+            <a href="/blog/faster-local-deepseek/">Running DeepSeek-V4.1-Flash faster on Apple Silicon</a>.
+          </p>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a href="/blog/">← Blog</a>
+            <a href="/blog/faster-local-deepseek/">55 to 100 tok/s on DeepSeek →</a>
+          </nav>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <ul>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
+          <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
+        </ul>
+        <span>© 2026 Luke Belliveau</span>
+      </footer>
+    </div>
+    <script>
+      (() => {
+        const fig = document.getElementById("spec-demo");
+        if (!fig) return;
+        const bar = fig.querySelector(".spec-stepper");
+        const liveCap = fig.querySelector(".spec-live-cap");
+        const tabs = [...bar.querySelectorAll("[data-set]")];
+        const playBtn = bar.querySelector('[data-play="toggle"]');
+        const prevBtn = bar.querySelector('[data-dir="-1"]');
+        const nextBtn = bar.querySelector('[data-dir="1"]');
+
+        const DRAFT_CAP = '1. Draft (~3 ms) — Starting from confirmed "I" in slot 0, the 3-layer drafter guesses 5 tokens ahead sequentially: "went", "to", "the", "store", "for".';
+        // Unified timeline: single source of truth for Play, Pause, Prev/Next, and tabs
+        const FRAMES = [
+          { id: "d1", tab: "1", wait: 420, cap: DRAFT_CAP },
+          { id: "d2", tab: "1", wait: 190, cap: DRAFT_CAP },
+          { id: "d3", tab: "1", wait: 190, cap: DRAFT_CAP },
+          { id: "d4", tab: "1", wait: 190, cap: DRAFT_CAP },
+          { id: "d5", tab: "1", wait: 750, cap: DRAFT_CAP },
+          { id: "pass", tab: "2", wait: 950, cap: "2. Main model pass — All 6 inputs enter the 40-layer model together in 1 parallel matrix-matrix pass, reusing every loaded weight chunk." },
+          { id: "out", tab: "2", wait: 1100, cap: "2. Main model pass (done) — All 6 next-token predictions arrive at once. Now scan left-to-right to compare them against the draft." },
+          { id: "c0", tab: "3", wait: 850, cap: '3. Compare — Slot 0 predicts "went" after "I" → matches draft 1 ✓' },
+          { id: "c1", tab: "3", wait: 800, cap: '3. Compare — Slot 1 predicts "to" after "I went" → matches draft 2 ✓' },
+          { id: "c2", tab: "3", wait: 850, cap: '3. Compare — Slot 2 predicts "the" after "I went to" → matches draft 3 ✓' },
+          { id: "miss", tab: "4", wait: 0, cap: '4. Mismatch — Slot 3 predicts "park", not draft 4 ("store"). Keep "park", discard slots 4–5 and draft 5, and rewind the KV cache 2 slots.' },
+        ];
+        // Discrete milestones for ← / → stepping (skips intermediate d1..d4 draft ticks)
+        const STOPS = ["d5", "pass", "out", "c0", "c1", "c2", "miss", "all"];
+        const TAB_TARGET = { "1": "d5", "2": "out", "3": "c2", "4": "miss", all: "all" };
+
+        let idx = -1; // -1 means "all" (full static diagram)
+        let playing = false;
+        let timer = 0;
+
+        function clearTimer() {
+          if (timer) clearTimeout(timer);
+          timer = 0;
+        }
+
+        function syncPlayBtn() {
+          if (playing) {
+            playBtn.textContent = "❚❚ Pause";
+          } else if (idx === FRAMES.length - 1) {
+            playBtn.textContent = "↻ Replay";
+          } else if (idx >= 0) {
+            playBtn.textContent = "▶ Resume";
+          } else {
+            playBtn.textContent = "▶ Play";
+          }
+        }
+
+        function showIndex(nextIdx) {
+          idx = nextIdx;
+          if (idx < 0) {
+            fig.removeAttribute("data-stage");
+            liveCap.textContent = "";
+            tabs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === "all")));
+          } else {
+            const f = FRAMES[idx];
+            fig.setAttribute("data-stage", f.id);
+            liveCap.textContent = f.cap;
+            tabs.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === f.tab)));
+          }
+          syncPlayBtn();
+        }
+
+        function pause() {
+          clearTimer();
+          playing = false;
+          syncPlayBtn();
+        }
+
+        function scheduleNext() {
+          clearTimer();
+          if (idx < 0 || idx >= FRAMES.length - 1) {
+            playing = false;
+            syncPlayBtn();
+            return;
+          }
+          const wait = FRAMES[idx].wait;
+          timer = setTimeout(() => {
+            timer = 0;
+            if (!playing) return;
+            showIndex(idx + 1);
+            scheduleNext();
+          }, wait);
+        }
+
+        function playFrom(startIdx) {
+          clearTimer();
+          playing = true;
+          showIndex(startIdx);
+          scheduleNext();
+        }
+
+        function jumpTo(stageId) {
+          pause();
+          if (stageId === "all") {
+            showIndex(-1);
+          } else {
+            const found = FRAMES.findIndex((f) => f.id === stageId);
+            showIndex(found);
+          }
+        }
+
+        function stepDir(dir) {
+          pause();
+          const curId = idx < 0 ? "all" : FRAMES[idx].id;
+          let pos = STOPS.indexOf(curId);
+          if (pos < 0) pos = 0; // if paused mid d1..d4, treat as Draft stop
+          const nextPos = (pos + dir + STOPS.length) % STOPS.length;
+          jumpTo(STOPS[nextPos]);
+        }
+
+        bar.hidden = false;
+        playBtn.addEventListener("click", () => {
+          if (playing) {
+            pause();
+          } else if (idx >= 0 && idx < FRAMES.length - 1) {
+            playFrom(idx);
+          } else {
+            playFrom(0);
+          }
+        });
+        prevBtn.addEventListener("click", () => stepDir(-1));
+        nextBtn.addEventListener("click", () => stepDir(1));
+        tabs.forEach((b) => b.addEventListener("click", () => jumpTo(TAB_TARGET[b.dataset.set] || "all")));
+        fig.querySelectorAll("[data-jump]").forEach((g) => {
+          g.addEventListener("click", () => jumpTo(TAB_TARGET[g.dataset.jump] || "all"));
+        });
+        showIndex(-1);
+      })();
+
+      (() => {
+        const fig = document.getElementById("spec-race");
+        if (!fig) return;
+        const svg = fig.querySelector("svg");
+        const bar = fig.querySelector(".race-bar");
+        const btn = bar.querySelector('[data-race="toggle"]');
+        const resetBtn = bar.querySelector('[data-race="reset"]');
+        const autoNew = bar.querySelector('[data-rs="auto-new"]');
+        const autoCur = bar.querySelector('[data-rs="auto-cur"]');
+        const autoMeta = bar.querySelector('[data-rs="auto-meta"]');
+        const specNew = bar.querySelector('[data-rs="spec-new"]');
+        const specCur = bar.querySelector('[data-rs="spec-cur"]');
+        const specMeta = bar.querySelector('[data-rs="spec-meta"]');
+        const clock = fig.querySelector(".rc-clock");
+        const playhead = fig.querySelector(".rc-playhead");
+        const fills = {
+          a1: [fig.querySelector(".rc-fill-a1"), 0, 18, 148],
+          a2: [fig.querySelector(".rc-fill-a2"), 18, 36, 148],
+          a3: [fig.querySelector(".rc-fill-a3"), 36, 54, 148],
+          a4: [fig.querySelector(".rc-fill-a4"), 54, 72, 150],
+          b0: [fig.querySelector(".rc-fill-b0"), 0, 3, 23],
+          b1: [fig.querySelector(".rc-fill-b1"), 3, 21, 150],
+        };
+        const marks = [
+          [fig.querySelector(".rc-b0"), 3],
+          [fig.querySelector(".rc-a1"), 18],
+          [fig.querySelector(".rc-b1"), 21],
+          [fig.querySelector(".rc-saved"), 21],
+          [fig.querySelector(".rc-a2"), 36],
+          [fig.querySelector(".rc-a3"), 54],
+          [fig.querySelector(".rc-a4"), 72],
+        ];
+        const TOTAL_MS = 72;
+        const SCALE = 50; // 50x slowed down => 3.6s full race
+        const X0 = 196;
+        const PX_PER_MS = 600 / TOTAL_MS;
+        let raf = 0;
+        let state = "idle"; // idle | playing | paused | done
+        let curMs = 0;
+        let lastAuto = -1;
+        let lastSpec = -1;
+        let lastClock = -1;
+
+        function setAutoStage(s) {
+          if (s === lastAuto) return;
+          lastAuto = s;
+          const words = ["", " went", " went to", " went to the", " went to the park"];
+          autoNew.textContent = words[s];
+          const done = s === 4;
+          autoCur.hidden = done;
+          autoMeta.hidden = !done;
+          autoMeta.classList.toggle("rs-done", done);
+          autoMeta.textContent = done ? "✓ 72 ms" : "";
+        }
+
+        function setSpecStage(s) {
+          if (s === lastSpec) return;
+          lastSpec = s;
+          const done = s === 2;
+          specNew.textContent = done ? " went to the park" : "";
+          specCur.hidden = done;
+          specMeta.hidden = false;
+          specMeta.classList.toggle("rs-done", done);
+          specMeta.textContent = done ? "✓ 21 ms" : s === 0 ? "drafting 5 guesses…" : "running all 6 slots in 1 pass…";
+        }
+
+        function reset() {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          state = "idle";
+          curMs = 0;
+          lastClock = -1;
+          fig.removeAttribute("data-racing");
+          Object.values(fills).forEach(([el]) => el.setAttribute("width", "0"));
+          marks.forEach(([el]) => el.classList.remove("rc-on"));
+          playhead.setAttribute("x1", String(X0));
+          playhead.setAttribute("x2", String(X0));
+          clock.textContent = "0–72 ms scale";
+          btn.textContent = "▶ Play race";
+          resetBtn.hidden = true;
+          setAutoStage(4);
+          setSpecStage(2);
+        }
+
+        function render(tMs) {
+          curMs = Math.max(0, Math.min(tMs, TOTAL_MS));
+          const x = (X0 + curMs * PX_PER_MS).toFixed(1);
+          playhead.setAttribute("x1", x);
+          playhead.setAttribute("x2", x);
+          const msInt = Math.round(curMs);
+          if (msInt !== lastClock) {
+            lastClock = msInt;
+            clock.textContent = `${msInt} ms`;
+          }
+          Object.values(fills).forEach(([el, start, end, fullW]) => {
+            const frac = Math.max(0, Math.min(1, (curMs - start) / (end - start)));
+            el.setAttribute("width", (frac * fullW).toFixed(1));
+          });
+          marks.forEach(([el, at]) => el.classList.toggle("rc-on", curMs >= at));
+          setAutoStage(curMs >= 72 ? 4 : curMs >= 54 ? 3 : curMs >= 36 ? 2 : curMs >= 18 ? 1 : 0);
+          setSpecStage(curMs >= 21 ? 2 : curMs >= 3 ? 1 : 0);
+        }
+
+        function pause() {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          state = "paused";
+          btn.textContent = "▶ Resume";
+          resetBtn.hidden = false;
+        }
+
+        function startFrom(startMs) {
+          if (raf) cancelAnimationFrame(raf);
+          state = "playing";
+          fig.setAttribute("data-racing", "true");
+          btn.textContent = "❚❚ Pause";
+          resetBtn.hidden = false;
+          render(startMs);
+          let t0 = null;
+          function tick(now) {
+            if (t0 === null) t0 = now - startMs * SCALE;
+            const tMs = (now - t0) / SCALE;
+            render(tMs);
+            if (tMs < TOTAL_MS) {
+              raf = requestAnimationFrame(tick);
+            } else {
+              raf = 0;
+              state = "done";
+              btn.textContent = "↻ Replay";
+            }
+          }
+          raf = requestAnimationFrame(tick);
+        }
+
+        bar.hidden = false;
+        btn.addEventListener("click", () => {
+          if (state === "playing") pause();
+          else if (state === "paused") startFrom(curMs);
+          else startFrom(0);
+        });
+        resetBtn.addEventListener("click", reset);
+        svg.addEventListener("click", (e) => {
+          const rect = svg.getBoundingClientRect();
+          const svgX = ((e.clientX - rect.left) / rect.width) * 820;
+          if (svgX < X0 - 8 || svgX > X0 + 608) return;
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          fig.setAttribute("data-racing", "true");
+          render((svgX - X0) / PX_PER_MS);
+          state = curMs >= TOTAL_MS ? "done" : "paused";
+          btn.textContent = state === "done" ? "↻ Replay race" : "▶ Resume";
+          resetBtn.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>
