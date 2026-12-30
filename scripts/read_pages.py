@@ -150,15 +150,22 @@ def _full_line_span(text: str, start: int, end: int) -> tuple[int, int]:
 
 
 class _ReadPageParser(HTMLParser):
-    def __init__(self, source: str, *, base: str) -> None:
+    def __init__(
+        self,
+        source: str,
+        *,
+        base: str | None,
+        removed: dict[tuple[str, str], tuple[int, int]] | None = None,
+    ) -> None:
         super().__init__(convert_charrefs=False)
         self.source = source
         self.base = base
+        self.removed = REMOVED_ELEMENTS if removed is None else removed
         self.offsets = _line_offsets(source)
         self.stack: list[tuple[str, int, int, tuple[str, str] | None]] = []
         self.removals: list[tuple[int, int]] = []
         self.edits: list[tuple[int, int, str]] = []
-        self.counts = {key: 0 for key in REMOVED_ELEMENTS}
+        self.counts = {key: 0 for key in self.removed}
         self.unclosed: list[tuple[str, str]] = []
         self.has_article = False
         self.has_canonical = False
@@ -169,6 +176,8 @@ class _ReadPageParser(HTMLParser):
         return self.offsets[lineno - 1] + col
 
     def _collect_attr_edits(self, raw_tag: str, tag_start: int) -> None:
+        if self.base is None:
+            return
         for name, raw_value, value_start, value_end, quote in _scan_attrs(raw_tag, tag_start):
             value = html.unescape(raw_value)
             if name == "srcset":
@@ -201,7 +210,7 @@ class _ReadPageParser(HTMLParser):
             return
         classes = _classes(attrs)
         match = None
-        for selector in REMOVED_ELEMENTS:
+        for selector in self.removed:
             if selector[0] == tag and selector[1] in classes:
                 match = selector
                 break
@@ -238,10 +247,14 @@ class _ReadPageParser(HTMLParser):
             self.removals.append((frame_start, close_end))
 
 
-def render_read_page(html_text: str, *, slug: str) -> str:
-    """Return a chrome-less copy of an article page for /blog/<slug>/read/."""
-    base = f"/blog/{slug}/"
-    parser = _ReadPageParser(html_text, base=base)
+def _render_stripped(
+    html_text: str,
+    *,
+    removed: dict[tuple[str, str], tuple[int, int]],
+    base: str | None,
+    require_article: bool,
+) -> tuple[str, _ReadPageParser, list[tuple[int, int, str]]]:
+    parser = _ReadPageParser(html_text, base=base, removed=removed)
     parser.feed(html_text)
     parser.close()
 
@@ -249,7 +262,7 @@ def render_read_page(html_text: str, *, slug: str) -> str:
         if frame_match is not None:
             parser.unclosed.append(frame_match)
 
-    for (tag, cls), (lo, hi) in REMOVED_ELEMENTS.items():
+    for (tag, cls), (lo, hi) in removed.items():
         count = parser.counts[(tag, cls)]
         if not (lo <= count <= hi):
             expected = f"exactly {lo}" if lo == hi else f"{lo} or {hi}"
@@ -259,7 +272,7 @@ def render_read_page(html_text: str, *, slug: str) -> str:
         tag, cls = parser.unclosed[0]
         raise ValueError(f'unclosed <{tag} class="{cls}"> element')
 
-    if not parser.has_article:
+    if require_article and not parser.has_article:
         raise ValueError("missing <article> element")
 
     removal_spans = sorted(_full_line_span(html_text, start, end) for start, end in parser.removals)
@@ -280,6 +293,16 @@ def render_read_page(html_text: str, *, slug: str) -> str:
     for start, end, replacement in sorted(spans, key=lambda span: span[0], reverse=True):
         result = result[:start] + replacement + result[end:]
 
+    return result, parser, spans
+
+
+def render_read_page(html_text: str, *, slug: str) -> str:
+    """Return a chrome-less copy of an article page for /blog/<slug>/read/."""
+    base = f"/blog/{slug}/"
+    result, parser, spans = _render_stripped(
+        html_text, removed=REMOVED_ELEMENTS, base=base, require_article=True
+    )
+
     if not parser.has_canonical:
         if parser.head_close_start is None:
             raise ValueError("missing </head>")
@@ -297,6 +320,21 @@ def render_read_page(html_text: str, *, slug: str) -> str:
         else:
             result = result[:pos] + f"{link}\n" + result[pos:]
 
+    return result
+
+
+BARE_REMOVED = {
+    ("header", "site-header"): (1, 1),
+    ("footer", "site-footer"): (1, 1),
+    ("p", "draft-strip"): (0, 1),
+}
+
+
+def render_bare_page(html_text: str, *, require_article: bool) -> str:
+    """Strip the site header and footer while keeping the main content and article nav."""
+    result, _parser, _spans = _render_stripped(
+        html_text, removed=BARE_REMOVED, base=None, require_article=require_article
+    )
     return result
 
 

@@ -27,6 +27,8 @@ jobs:
       - uses: actions/configure-pages@v6.0.0
       - name: Stage site and generate read pages
         run: python3 scripts/read_pages.py --src site --out _site
+      - name: Generate lubaloop blog pages
+        run: python3 scripts/lubaloop_pages.py --src site --out _site
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site
