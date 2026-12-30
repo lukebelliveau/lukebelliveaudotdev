@@ -7,7 +7,7 @@
     <title>VALIS: my home-rolled agent system - Luke Belliveau</title>
     <meta
       name="description"
-      content="Inside VALIS: a personal local-AI system on a Mac Studio spanning native iOS and macOS apps, a zero-build Web SPA, proactive iMessage, agent-authored Home Screen widgets, and macOS Seatbelt sandboxes."
+      content="Inside VALIS: a personal local-AI system on a Mac Studio spanning native iOS and macOS apps, a zero-build Web SPA, proactive iMessage, agent-authored applets and Home Screen widgets, and macOS Seatbelt sandboxes."
     />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
@@ -325,7 +325,7 @@
             <strong>VALIS</strong><sup class="note-ref">1</sup> is the name
             I've given to my home-rolled agent system. It's plugged into my Pi
             coding agent, and serves a native SwiftUI app on iPhone and Mac, a
-            web app, proactive iMessage assistant(s), and a personal micro-app
+            web app, proactive iMessage assistant(s), and a personal applet
             runtime a-la "Claude Artifacts", all backed by local models
             running on one box at home.
           </p>
@@ -346,15 +346,7 @@
               <li><a href="#core">Controlled Chaos</a></li>
               <li><a href="#channels-roles-models">Channels, roles, and models</a></li>
               <li><a href="#apps">The apps</a></li>
-              <li>
-                <a href="#widgets">VALIS Widgets: micro-apps and Home Screen widgets</a>
-                <ul>
-                  <li><a href="#widget-shell">The sandboxed web shell</a></li>
-                  <li><a href="#widget-language">The declarative widget language (<code>widget.json</code>)</a></li>
-                  <li><a href="#widget-state">Two state APIs so Home Screen taps don't conflict</a></li>
-                  <li><a href="#widget-editing">Editing and error capture</a></li>
-                </ul>
-              </li>
+              <li><a href="#applets">VALIS Applets</a></li>
               <li>
                 <a href="#imessage">The iMessage assistant channel</a>
                 <ul>
@@ -384,7 +376,7 @@
           <ul>
             <li>
               <strong>One daemon monolith.</strong> One TypeScript process
-              owns all server state (chats, streaming, widgets, auth, push,
+              owns all server state (chats, streaming, applets, auth, push,
               and background tasks) in a single SQLite file. When an agent
               adds a new feature, it plugs into the same database, SSE stream,
               and test suite instead of spinning up another service, port, and
@@ -466,7 +458,7 @@
               <line x1="260" y1="154" x2="454" y2="154" stroke="var(--hairline)" />
               <text x="260" y="173" fill="var(--text)" font-family="var(--code)" font-size="10.5">Pi SDK · turns · SSE</text>
               <text x="260" y="191" fill="var(--text)" font-family="var(--code)" font-size="10.5">SQLite FTS5 · JSONL trees</text>
-              <text x="260" y="209" fill="var(--text)" font-family="var(--code)" font-size="10.5">agent bus · widgets · APNs</text>
+              <text x="260" y="209" fill="var(--text)" font-family="var(--code)" font-size="10.5">agent bus · applets · APNs</text>
               <text x="260" y="227" fill="var(--muted)" font-family="var(--code)" font-size="10.5">WebAuthn · CF Access</text>
 
               <rect x="250" y="258" width="214" height="54" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
@@ -501,7 +493,7 @@
               <!-- Row 4 -> Local & Fleet -->
               <text x="528" y="320" fill="var(--muted)" font-family="var(--code)" font-size="10.5">look · fleetq</text>
               <text x="528" y="337" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-agent</text>
-              <text x="528" y="354" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-widget</text>
+              <text x="528" y="354" fill="var(--muted)" font-family="var(--code)" font-size="10.5">valis-applet</text>
 
               <!-- Column 4: State & Services -->
               <g font-family="var(--sans)">
@@ -670,7 +662,7 @@
                     <td class="g-no">—</td>
                   </tr>
                   <tr>
-                    <th>Widgets (micro-apps)</th>
+                    <th>Applets</th>
                     <td class="g-rw">● CLI</td>
                     <td class="g-rw">●</td>
                     <td class="g-rw">●</td>
@@ -727,14 +719,14 @@
             Separating the UIs and trust tiers doesn't mean my own channels
             are siloed from each other. Because <code>coding (pi)</code>,
             <code>personal-qa</code>, and <code>imessage-luke</code> all share
-            the same live workspace (Rex sessions, the task registry, widgets,
+            the same live workspace (Rex sessions, the task registry, applets,
             and Obsidian/profile memory), they can inspect and hand work off
             across surfaces. I can text VALIS over iMessage or ask in the
             iPhone app to kick off a <code>pi</code> session on my MacBook
             Pro, check what an open terminal pane is doing from another
             device, answer a blocked coding agent from my phone, or walk over
             to my laptop and take over the live pane myself. A webapp chat can
-            push a status note over to my iMessage thread, or push a widget
+            push a status note over to my iMessage thread, or push an applet
             that hot-reloads straight onto my phone. Only
             <code>plex-guest</code> is actually walled off.
           </p>
@@ -823,15 +815,15 @@
             HTTPS behind Cloudflare Access and passkeys.
           </p>
 
-          <h2 id="widgets">VALIS Widgets: micro-apps and Home Screen widgets</h2>
+          <h2 id="applets">VALIS Applets</h2>
           <p>
             The part I've been having the most fun with is <strong>VALIS
-            Widgets</strong>: small stateful web apps that run inside the
+            Applets</strong>: small stateful web apps that run inside the
             iPhone, Mac, and Web clients — and can also pin to my iOS Home
             Screen as interactive native SwiftUI widgets — written and
             hot-reloaded by local agents without opening Xcode. I guess this
             is kind of my little version of Claude Artifacts or whatever.
-            Sitting on my couch and prompting new widgets is a hoot.
+            Sitting on my couch and prompting new applets is a hoot.
           </p>
 
           <div class="phone-pair">
@@ -840,7 +832,7 @@
                 <source srcset="/blog/valis/widget-practice-loops.webp" type="image/webp" />
                 <img
                   src="/blog/valis/widget-practice-loops.jpg"
-                  alt="Practice Loops VALIS micro-app inside the iOS app showing Autumn Leaves chord progression chart, 60 BPM swing tempo slider, and top-right Chat and reload buttons"
+                  alt="Practice Loops VALIS applet inside the iOS app showing Autumn Leaves chord progression chart, 60 BPM swing tempo slider, and top-right Chat and reload buttons"
                   width="919"
                   height="2000"
                   loading="lazy"
@@ -848,7 +840,7 @@
                 />
               </picture>
               <figcaption>
-                Valis micro-app (chord loops)
+                VALIS applet (chord loops)
               </figcaption>
             </figure>
             <figure>
@@ -876,267 +868,16 @@
             dashboard (smh) for my inference server showing models served,
             current requests, GPU/memory %, avg tok/s, etc.
           </p>
-
-          <figure class="breakout plate">
-            <svg viewBox="0 0 820 348" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VALIS Widgets two-path architecture: an agent pushes one bundle to the VALIS daemon, which serves index.html into a sandboxed WebView or iframe for micro-apps and decodes widget.json directly into SwiftUI inside the iOS WidgetKit extension">
-              <!-- Top row: Agent -> VALIS Daemon -->
-              <rect x="36" y="22" width="200" height="70" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
-              <text x="48" y="44" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Agent Pushes Bundle</text>
-              <text x="48" y="62" fill="var(--muted)" font-family="var(--code)" font-size="10.5">app.json · index.html</text>
-              <text x="48" y="78" fill="var(--muted)" font-family="var(--code)" font-size="10.5">widget.json · assets/</text>
-
-              <line x1="236" y1="57" x2="270" y2="57" stroke="var(--muted)" stroke-width="1.35" />
-              <path d="M264 52 L271 57 L264 62" stroke="var(--muted)" stroke-width="1.35" fill="none" />
-
-              <rect x="272" y="16" width="532" height="82" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
-              <text x="286" y="38" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13.5" font-weight="600">VALIS Daemon (Widgets)</text>
-              <text x="790" y="38" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">SQLite + SSE</text>
-              <line x1="286" y1="48" x2="790" y2="48" stroke="var(--hairline)" />
-              <text x="286" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12">Versioned bundle files (SHA-256) and shared JSON state</text>
-              <text x="286" y="86" fill="var(--muted)" font-family="var(--code)" font-size="10.5">PUT /state (full doc, versioned)  ·  POST /state/apply (atomic ops)</text>
-
-              <!-- Two execution paths branching down (both 76px from card left edge) -->
-              <path d="M350 98 V114 H112 V142" stroke="var(--muted)" stroke-width="1.35" />
-              <path d="M107 136 L112 143 L117 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
-              <text x="122" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">index.html → micro-app</text>
-
-              <line x1="506" y1="98" x2="506" y2="142" stroke="var(--muted)" stroke-width="1.35" />
-              <path d="M501 136 L506 143 L511 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
-              <text x="516" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">widget.json + state → Home Screen</text>
-
-              <!-- Left runtime: Sandboxed Web Shell -->
-              <rect x="36" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
-              <text x="50" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Sandboxed Web Shell</text>
-              <text x="396" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">iOS · Mac · Web</text>
-              <line x1="50" y1="177" x2="396" y2="177" stroke="var(--hairline)" />
-              <text x="50" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">WKWebView (valis-app://&lt;slug&gt;/) or sandboxed iframe</text>
-              <text x="50" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• connect-src 'none' CSP by default (no outbound network)</text>
-              <text x="50" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Frozen window.valis bridge proxies state (no token in JS)</text>
-              <text x="50" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Optional allowMic streams native Swift pitch detection</text>
-
-              <!-- Right runtime: Native SwiftUI Renderer -->
-              <rect x="430" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
-              <text x="444" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Native SwiftUI Renderer</text>
-              <text x="790" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">WidgetKit · ~30 MB</text>
-              <line x1="444" y1="177" x2="790" y2="177" stroke="var(--hairline)" />
-              <text x="444" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">No WebView, no JS — compiled SwiftUI interpreter</text>
-              <text x="444" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• Decodes bounded widget.json AST directly to SwiftUI</text>
-              <text x="444" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Reads atomic JSON snapshots from shared App Group</text>
-              <text x="444" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Button taps run AppIntent → /state/apply via Keychain</text>
-
-              <!-- Closed-loop edit bar routed cleanly along outer left margin -->
-              <path d="M136 280 V316 H18 V57 H34" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
-              <path d="M28 52 L35 57 L28 62" stroke="var(--orange)" stroke-width="1.35" fill="none" />
-              <line x1="136" y1="316" x2="170" y2="316" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
-              <rect x="170" y="298" width="634" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
-              <text x="487" y="320" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12">
-                Edit loop: captured JS errors or toolbar Chat button → agent patches bundle → SSE hot reload
-              </text>
-            </svg>
-            <figcaption>
-              One bundle format splits across two runtimes: sandboxed HTML/JS
-              for full in-app micro-apps, and a declarative JSON UI language
-              interpreted straight into SwiftUI for native Home Screen widgets.
-            </figcaption>
-          </figure>
-
-          <h3 id="widget-shell">The sandboxed web shell</h3>
           <p>
-            A widget bundle is a small folder — <code>app.json</code> plus an
-            optional <code>index.html</code>, an optional
-            <code>widget.json</code>, and any static assets — pushed to the
-            daemon by an agent. Inside the iOS and macOS apps,
-            <code>index.html</code> loads on a custom URL scheme
-            (<code>valis-app://&lt;slug&gt;/</code>) with a
-            <code>connect-src 'none'</code> Content Security Policy by default,
-            so agent-written JavaScript can't phone home or exfiltrate state.
-            The web app runs the same bundle inside a sandboxed
-            <code>iframe</code>.
-          </p>
-          <p>
-            The VALIS bearer token never enters JavaScript. Instead, the host
-            shell injects a frozen <code>window.valis</code> bridge that
-            proxies state reads, writes, and chat handoffs through native code.
-            Because custom URL schemes aren't a browser Secure Context — which
-            breaks standard <code>getUserMedia</code> microphone access —
-            bundles can opt into <code>"allowMic": true</code> in
-            <code>app.json</code> to subscribe to a native Swift pitch stream
-            on <code>window.valis.pitch</code> instead (that's how the guitar
-            tuner works).
-          </p>
-
-          <h3 id="widget-language">The declarative widget language (<code>widget.json</code>)</h3>
-          <p>
-            On iOS, you can't download and run new code inside a Home Screen
-            widget. iOS code-signing blocks shipping Swift code at runtime,
-            WidgetKit forbids WebViews and JS runtimes, and the extension only
-            gets ~30&nbsp;MB of RAM to snapshot a compiled SwiftUI tree before
-            iOS freezes it (you also can't safely share a live SQLite database
-            inside an App Group).<sup class="note-ref">2</sup>
-          </p>
-          <aside class="sidenote">
-            <span class="sn-num">2</span>
-            Putting live SQLite inside an iOS App Group shared with an
-            extension invites <code>0xdead10cc</code> kills when iOS suspends
-            the app while holding a file lock. Atomic JSON snapshots plus a
-            shared Keychain access group avoid that whole failure mode.
-          </aside>
-          <p>
-            To let agents build and iterate on native Home Screen widgets
-            without touching Xcode, VALIS ships a compiled SwiftUI interpreter
-            inside the WidgetKit extension and defines a small declarative UI
-            language in <code>widget.json</code>. Instead of shipping code,
-            agents push a JSON view tree that the extension decodes and renders
-            against an atomic JSON state snapshot:
-          </p>
-
-          <dl class="spec-list">
-            <div class="spec-row">
-              <dt>Layout &amp; display</dt>
-              <dd><code>vstack</code>, <code>hstack</code>, <code>zstack</code>, <code>spacer</code>, and <code>divider</code> arrange <code>text</code>, SF <code>symbol</code>, bundled <code>image</code> (no remote URLs), <code>progress</code>, <code>gauge</code>, and native Swift Charts <code>chart</code> nodes (<code>line</code>, <code>area</code>, or <code>bar</code> sparklines).</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Bindings &amp; timers</dt>
-              <dd>Strings interpolate <code>{{state...}}</code> from the server-synced snapshot and <code>{{ui...}}</code> from client-local UI state. Dates with <code>"format": "relative"</code> or <code>"timer"</code> hand off to iOS's native ticking <code>Text(date, style: .relative)</code> — that's how the <code>4 sec</code> counter in the Mac Studio screenshot ticks live without burning WidgetKit reloads.</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Bounded logic</dt>
-              <dd><code>when</code> evaluates comparisons (<code>eq</code>, <code>gt</code>, <code>gte</code>, <code>truthy</code>, etc. — e.g. turning the GPU percentage amber above 80%) and <code>forEach</code> iterates arrays or keyed objects up to 12 items. There is no general scripting, and validation caps every spec at depth 8, 192 nodes, and 180 chart points so a bad LLM edit can't blow the 30&nbsp;MB extension budget.</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Sizes &amp; Live Activities</dt>
-              <dd>One file can define per-size trees under <code>layouts</code> (<code>small</code>, <code>medium</code>, <code>large</code>, <code>extraLargePortrait</code>, plus Lock Screen accessory slots) or a single <code>root</code> fallback, along with an optional <code>liveActivity</code> tree for the Dynamic Island.</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Declarative actions</dt>
-              <dd>Instead of JS click handlers, a <code>button</code> declares server state <code>ops</code>, instant client-only <code>localOps</code> (e.g. flipping a tab inside a widget with zero network call), or <code>refresh: true</code> (the refresh icon in the Mac Studio header).</dd>
-            </div>
-          </dl>
-
-          <p>
-            Inside the extension, a recursive SwiftUI view switches directly on
-            <code>node.type</code> to emit real SwiftUI primitives —
-            deliberately avoiding <code>AnyView</code> type erasure, because
-            WidgetKit strips interactivity from <code>Button(intent:)</code> if
-            a view is type-erased. The web app ships a matching JS interpreter
-            tested against shared conformance fixtures so the same
-            <code>widget.json</code> renders in a browser too. Here's a trimmed
-            slice of the actual <code>widget.json</code> behind the Mac Studio
-            Home Screen widget above:
-          </p>
-          <pre><code>{
-  "schemaVersion": 1,
-  "title": "Mac Studio",
-  "layouts": {
-    "extraLargePortrait": {
-      "type": "vstack",
-      "children": [
-        {
-          "type": "hstack",
-          "children": [
-            { "type": "symbol", "name": "bolt.fill" },
-            { "type": "text", "text": "Mac Studio" },
-            {
-              "type": "text",
-              "text": "{{state.synced_at}}",
-              "format": "relative"
-            },
-            {
-              "type": "button",
-              "symbol": "arrow.clockwise",
-              "action": { "refresh": true }
-            }
-          ]
-        },
-        {
-          "type": "when",
-          "path": "gpu.util",
-          "gte": 80,
-          "then": {
-            "type": "text",
-            "text": "{{state.card.gpu_pct}}",
-            "color": "amber"
-          },
-          "else": {
-            "type": "text",
-            "text": "{{state.card.gpu_pct}}",
-            "color": "ink"
-          }
-        },
-        {
-          "type": "chart",
-          "path": "history.gpu",
-          "kind": "area",
-          "min": 0,
-          "max": 100
-        },
-        {
-          "type": "forEach",
-          "path": "models",
-          "item": "m",
-          "maxItems": 3,
-          "children": [
-            {
-              "type": "hstack",
-              "children": [
-                { "type": "text", "text": "{{m.name}}" },
-                { "type": "spacer" },
-                {
-                  "type": "text",
-                  "text": "{{m.state}} · {{m.resident_gb}} GB"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  }
-}</code></pre>
-
-          <h3 id="widget-state">Two state APIs so Home Screen taps don't conflict</h3>
-          <p>
-            Full micro-apps inside VALIS often edit a whole JSON document at
-            once (a settings panel, a practice log, etc.). For that,
-            <code>PUT /state</code> takes the replacement document plus the
-            last revision the client saw; if another device wrote in the
-            meantime, the server rejects it with a <code>409</code> conflict so
-            you don't silently clobber edits.
-          </p>
-          <p>
-            Interactive Home Screen widgets have the opposite problem. iOS only
-            refreshes WidgetKit timelines periodically, so the widget sitting
-            on your Home Screen might still be rendering revision&nbsp;4 while
-            the Studio is already on revision&nbsp;7. If tapping a
-            <code>+1</code> button sent a full-document <code>PUT</code> at
-            revision&nbsp;4, it would bounce with a conflict every time — and
-            overwriting blindly would wipe out whatever you changed on your
-            Mac.
-          </p>
-          <p>
-            Instead, Home Screen buttons run a Swift <code>AppIntent</code>
-            that posts the small operation list from <code>widget.json</code>
-            (<code>inc</code>, <code>toggle</code>, <code>set</code>,
-            <code>push</code>, <code>delete</code>) plus a per-tap idempotency
-            key to <code>POST /state/apply</code>. Because the extension reads
-            the bearer token directly from a shared Keychain access group, taps
-            reach the Studio and redraw the widget even if the main app isn't
-            running. The daemon applies the op against the <em>current</em>
-            server state and returns the fresh snapshot — and for lists like
-            checklists, widgets key items by ID instead of array index so
-            tapping row&nbsp;2 on a stale screen can't toggle the wrong item.
-          </p>
-
-          <h3 id="widget-editing">Editing and error capture</h3>
-          <p>
-            To iterate on a widget directly from the phone, every widget screen
-            has a Chat button that opens a thread pointed at that widget, and
-            the native shell forwards uncaught WebView JS errors back to the
-            daemon tagged by bundle hash (so old errors drop off once a new
-            version ships). When something breaks, an <em>Ask VALIS to fix</em>
-            button hands the error log straight to chat; the agent patches the
-            bundle, pushes it, and the daemon sends an SSE event that
-            hot-reloads the WebView.
+            Because Apple doesn't let you ship WebViews or dynamic code into a
+            Home Screen widget, one bundle splits across two runtimes:
+            <code>index.html</code> runs in a sandboxed web shell inside the
+            app, while an optional <code>widget.json</code> gets interpreted
+            straight into native SwiftUI inside the WidgetKit extension (with
+            atomic state ops and background audio wired through iOS intents).
+            The whole thing is an ugly-but-cool hack with enough quirks to
+            deserve its own post:
+            <a href="/blog/valis-applets/">VALIS Applets: micro-apps and Home Screen widgets without Xcode</a>.
           </p>
 
           <h2 id="imessage">The iMessage assistant channel</h2>
@@ -1453,7 +1194,7 @@
               <text x="28" y="205" fill="var(--text)" font-family="var(--code)" font-size="11">Token-scoped roles</text>
               <text x="28" y="221" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">Allowlisted tools · channel isolation</text>
               <text x="28" y="242" fill="var(--text)" font-family="var(--code)" font-size="11">[UNTRUSTED EXTERNAL DATA]</text>
-              <text x="28" y="258" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">Mail, web, inbox, tasks, widgets</text>
+              <text x="28" y="258" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">Mail, web, inbox, tasks, applets</text>
               <text x="28" y="279" fill="var(--text)" font-family="var(--code)" font-size="11">Structural caps</text>
               <text x="28" y="295" fill="var(--faint)" font-family="var(--sans)" font-size="11.5">No send/del · Banking read-only</text>
 

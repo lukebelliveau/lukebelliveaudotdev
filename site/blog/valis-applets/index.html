@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
+    <title>VALIS Applets: micro-apps and Home Screen widgets without Xcode - Luke Belliveau</title>
+    <meta
+      name="description"
+      content="How VALIS Applets let local agents write and hot-reload sandboxed web apps and native interactive SwiftUI iOS Home Screen widgets without opening Xcode."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style id="site-css">:root{color-scheme:light dark;--bg:#ffffff;--surface:#f7f7f7;--hairline:#e5e5e5;--text:#111111;--muted:#555555;--faint:#767676;--orange:#ff5c00;--orange-ink:#e05000;--serif:"Charter","Iowan Old Style",ui-serif,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--col:40rem;--wide:54rem}@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surface:#161616;--hairline:#262626;--text:#f3f3f3;--muted:#a0a0a0;--faint:#737373;--orange:#ff6a00;--orange-ink:#ff7a1a}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}::selection{background:var(--orange);color:#ffffff}body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.68 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}.wrap{max-width:var(--col);margin:0 auto;padding:0 1.25rem}a{color:var(--text);text-decoration-line:underline;text-decoration-thickness:1.5px;text-underline-offset:0.22em;text-decoration-color:var(--orange);transition:color 0.12s ease}a:hover{color:var(--orange-ink)}.label{color:var(--muted);font-family:var(--sans);font-size:14px;line-height:1.5}.meta{color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem 2rem;padding:2.25rem 0 1.2rem;border-bottom:1px solid var(--hairline);font-family:var(--sans);font-size:14px}.home{display:inline-flex;align-items:center;gap:0.6rem;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.01em;text-decoration:none}.home picture{display:block;flex:none}.home img{width:32px;height:32px;border-radius:50%;display:block}.home:hover{color:var(--text)}.site-header ul,.site-footer ul{display:flex;flex-wrap:wrap;gap:0.25rem 1.3rem;margin:0;padding:0;list-style:none}.site-header nav a,.site-footer a{color:var(--muted);text-decoration:none;padding-bottom:2px}.site-header nav a:hover,.site-footer a:hover{color:var(--orange-ink)}.site-header nav a[aria-current="page"]{color:var(--text);font-weight:500;border-bottom:2px solid var(--orange)}main{padding:3.5rem 0 3.75rem}.site-footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem 1.5rem;padding:1.75rem 0 3.25rem;border-top:1px solid var(--hairline);color:var(--faint);font-family:var(--sans);font-size:13.5px}h1,h2,h3,h4{color:var(--text);font-family:var(--serif);line-height:1.25}h1{margin:0 0 1.15rem;font-size:2.05rem;font-weight:400;letter-spacing:-0.015em}h2{margin:3.25rem 0 1rem;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}h3{margin:2rem 0 0.45rem;font-size:1.05rem;font-weight:600}h4{margin:1.75rem 0 0.45rem;font-size:1rem;font-weight:600}p,ul,ol,pre,blockquote,figure{margin:0 0 1.1rem}strong{color:var(--text);font-weight:600}hr{margin:3rem 0;border:0;border-top:1px solid var(--hairline)}img{max-width:100%;height:auto}ul.inline{display:flex;flex-wrap:wrap;gap:0.25rem 1.35rem;padding:0;list-style:none;font-family:var(--sans);font-size:14px}ul.links{margin-bottom:2rem}ul.links a{color:var(--text);text-decoration:none;border-bottom:1.5px solid var(--orange);padding-bottom:1px}ul.links a:hover{color:var(--orange-ink)}.history{margin:0 0 1.25rem;padding:0;list-style:none;font-family:var(--sans)}.history li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.1rem 1.25rem;padding:0.55rem 0;border-bottom:1px solid var(--hairline);line-height:1.4}.history li:first-child{padding-top:0}.history li:last-child{border-bottom:0}.history .role{color:var(--text);font-size:15px;font-weight:500}.history .org{grid-column:1;color:var(--muted);font-size:14px}.history .meta{grid-column:2;grid-row:1}blockquote{margin-left:0;padding-left:1.1rem;border-left:2px solid var(--hairline)}.quote{margin:0 0 2rem}.quote:last-of-type{margin-bottom:0}.quote blockquote{margin-bottom:0.45rem;font-size:17px;line-height:1.65}.quote blockquote p{margin:0}.quote figcaption{padding-left:1.1rem;font-family:var(--sans);font-size:13.5px;color:var(--muted)}.quote figcaption::before{content:"— "}.work{margin:0 0 2.75rem;padding-bottom:2.5rem;border-bottom:1px solid var(--hairline)}.work:last-of-type{border-bottom:0;padding-bottom:0}h1 + .work{margin-top:2.25rem}.work-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1rem;margin-bottom:0.65rem}.work-head h2{margin:0}.work .tech{margin:1rem 0 0;color:var(--faint);font-family:var(--code);font-size:12.5px;line-height:1.55}.small-work{margin:0;padding:0;list-style:none}.small-work li{margin-bottom:1.75rem}.small-work li:last-child{margin-bottom:0}.small-work h3{display:inline;margin:0}.small-work .meta{margin-left:0.6rem}.small-work p{margin:0.35rem 0 0;color:var(--muted);font-size:17px}.portrait{float:right;width:38%;max-width:14rem;margin:0.35rem 0 1.25rem 1.75rem}.portrait img,.photo img{display:block;border-radius:4px;border:1px solid var(--hairline)}.photo figcaption{margin-top:0.55rem}@media (max-width:34rem){.portrait{float:none;width:65%;margin:0 0 1.5rem}}.post-list{margin:0;padding:0;list-style:none}.post-list li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0.15rem 1.5rem;padding:0.72rem 0;border-bottom:1px solid var(--hairline)}.post-list li:first-child{padding-top:0}.post-list li:last-child{border-bottom:0}.post-list .post-title{font-size:1.05rem;font-weight:500;text-decoration:none;color:var(--text)}.post-list .post-title:hover{color:var(--orange-ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:0.2em;text-decoration-color:var(--orange)}.post-list .post-dek{grid-column:1 / -1;font-size:15.5px;line-height:1.55;color:var(--muted);margin:0.15rem 0 0.1rem}.subtitle{margin:-0.5rem 0 1.25rem;color:var(--muted);font-size:1.08rem;line-height:1.5}.article-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--hairline)}.article-header h1{font-size:2.15rem;line-height:1.18;margin-bottom:0.65rem}.article-header .subtitle{margin:0 0 0.9rem}.note{color:var(--muted);font-size:15px;font-style:italic}code{padding:0.08em 0.3em;border-radius:3px;background:var(--surface);font-family:var(--code);font-size:0.8em}pre{overflow-x:auto;padding:1rem;border-radius:4px;border:1px solid var(--hairline);background:var(--surface);font-family:var(--code);font-size:13.5px;line-height:1.55}pre code{padding:0;background:none;font-size:inherit}.breakout{margin:1.75rem 0}@media (min-width:60rem){.breakout{width:var(--wide);margin-left:calc((var(--col) - var(--wide)) / 2 - 1.25rem);max-width:calc(100vw - 3rem)}}.plate{background:var(--surface);border:1px solid var(--hairline);border-radius:4px;padding:1.25rem 1.25rem 0.9rem}.plate svg{display:block;width:100%;height:auto}.plate figcaption{margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--hairline);font:400 13px/1.5 var(--sans);color:var(--muted)}.note-ref{font-family:var(--code);font-size:0.7em;vertical-align:super;line-height:0;color:var(--orange-ink);font-weight:600;margin-left:1px}.sidenote{display:block;margin:0.75rem 0 1.25rem;padding-left:0.85rem;border-left:2px solid var(--orange);font:400 13.5px/1.55 var(--sans);color:var(--muted)}.sidenote .sn-num{font-family:var(--code);font-size:11.5px;color:var(--orange-ink);font-weight:600;margin-right:0.35rem}@media (min-width:74rem){.article-page{max-width:58rem}.article-page .site-header,.article-page .site-footer,.article-page main{max-width:var(--col)}.article-page .breakout{width:55.5rem;margin-left:0}.sidenote{float:right;clear:right;width:14.5rem;margin:0.2rem -17.5rem 1rem 0;padding-left:0;border-left:0;font-size:13px;line-height:1.5}}.email{margin:1.75rem 0;font-size:1.35rem}.not-found h1{font-family:var(--code);font-size:1.5rem;font-weight:500}@media (max-width:36rem){body{font-size:17px}h1,.article-header h1{font-size:1.75rem}.post-list li{grid-template-columns:1fr}}</style>
+    <style>
+      code {
+        overflow-wrap: anywhere;
+      }
+
+      .breakout,
+      h2 {
+        clear: right;
+      }
+
+      .spec-list {
+        margin: 1.35rem 0 1.6rem;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: 11.5rem 1fr;
+        gap: 0.25rem 1.25rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--hairline);
+        align-items: baseline;
+      }
+
+      .spec-row:last-child {
+        border-bottom: 0;
+      }
+
+      .spec-row dt {
+        font: 600 13.5px/1.45 var(--code);
+        color: var(--text);
+      }
+
+      .spec-row dd {
+        margin: 0;
+        font: 400 14.5px/1.55 var(--sans);
+        color: var(--muted);
+      }
+
+      .phone-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin: 1.75rem 0;
+      }
+
+      .phone-pair figure {
+        margin: 0;
+      }
+
+      .phone-pair picture,
+      .phone-pair img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .phone-pair img {
+        border-radius: 18px;
+        border: 1px solid var(--hairline);
+      }
+
+      .phone-pair figcaption {
+        margin-top: 0.65rem;
+        font: 400 13px/1.5 var(--sans);
+        color: var(--muted);
+      }
+
+      @media (max-width: 36rem) {
+        .phone-pair {
+          gap: 0.75rem;
+        }
+      }
+
+      .toc {
+        margin: 1.75rem 0 2.25rem;
+        padding: 1rem 0 1.05rem;
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .toc-title {
+        margin: 0 0 0.65rem;
+        font: 400 12.5px/1.4 var(--code);
+        color: var(--faint);
+      }
+
+      .toc ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: toc;
+        font: 400 14.5px/1.55 var(--sans);
+      }
+
+      .toc > ol > li {
+        counter-increment: toc;
+        margin: 0.28rem 0;
+      }
+
+      .toc > ol > li::before {
+        content: counter(toc) ".";
+        display: inline-block;
+        width: 1.5rem;
+        font: 400 12px/1 var(--code);
+        color: var(--faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .toc a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 0.2em;
+        text-decoration-color: var(--orange);
+      }
+
+      h2[id],
+      h3[id] {
+        scroll-margin-top: 1.5rem;
+      }
+
+      .article-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        margin-top: 3.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--hairline);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .article-nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .article-nav a:hover {
+        color: var(--orange-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--orange);
+      }
+
+      @media (max-width: 42rem) {
+        .spec-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap article-page">
+      <header class="site-header">
+        <a class="home" href="/"><picture><source srcset="/images/avatar.webp" type="image/webp" /><img src="/images/avatar.jpg" alt="" width="32" height="32" decoding="async" /></picture>Luke Belliveau</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/background/">Background</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/files/Luke_Belliveau_CV.pdf">CV ↗</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <article>
+          <header class="article-header">
+            <h1>VALIS Applets: micro-apps and Home Screen widgets without Xcode</h1>
+            <p class="subtitle">
+              An ugly-but-cool hack for prompting stateful phone tools and
+              interactive SwiftUI Home Screen widgets from the couch.
+            </p>
+            <p class="meta">2026-12-29</p>
+          </header>
+
+          <p>
+            Part of <a href="/blog/valis/">VALIS</a> — my home-rolled local-AI
+            system — is a small personal applet runtime. The idea is similar
+            to Claude Artifacts, except the applets live permanently on my
+            Mac Studio, sync state across my iPhone, Mac, and browser, can
+            talk to native Swift audio and microphone APIs, and can pin right
+            onto my iOS Home Screen as real WidgetKit widgets without ever
+            opening Xcode.
+          </p>
+          <p>
+            The catch is that Apple won't let you drop a WebView or run
+            downloaded code inside an iOS Home Screen widget. Getting both
+            interactive web apps and live Home Screen widgets out of one
+            promptable workflow meant splitting every applet across two
+            completely different runtimes: a sandboxed web shell for full
+            in-app applets, and a small declarative JSON UI language compiled
+            into a SwiftUI interpreter for the Home Screen.
+          </p>
+
+          <div class="phone-pair">
+            <figure>
+              <picture>
+                <source srcset="/blog/valis/widget-practice-loops.webp" type="image/webp" />
+                <img
+                  src="/blog/valis/widget-practice-loops.jpg"
+                  alt="Practice Loops VALIS applet inside the iOS app showing Autumn Leaves chord progression chart, 60 BPM swing tempo slider, and top-right Chat and reload buttons"
+                  width="919"
+                  height="2000"
+                  decoding="async"
+                />
+              </picture>
+              <figcaption>
+                Practice Loops in the sandboxed iOS web shell
+              </figcaption>
+            </figure>
+            <figure>
+              <picture>
+                <source srcset="/blog/valis/widget-mac-studio.webp" type="image/webp" />
+                <img
+                  src="/blog/valis/widget-mac-studio.jpg"
+                  alt="Mac Studio native iOS Home Screen WidgetKit widget showing GPU utilization, 445 of 512 GB memory usage, 30-minute sparklines, and resident local models"
+                  width="919"
+                  height="2000"
+                  decoding="async"
+                />
+              </picture>
+              <figcaption>
+                Mac Studio rendered natively in WidgetKit from <code>widget.json</code>
+              </figcaption>
+            </figure>
+          </div>
+
+          <p>
+            Right now I have a chromatic guitar tuner backed by a native Swift
+            microphone pitch detector, a chord-progression looper and
+            metronome for guitar practice, and a Home Screen dashboard for my
+            inference server. Here's how the two runtimes, the declarative
+            widget language, background audio, and state sync fit together.
+          </p>
+
+          <nav class="toc" aria-label="Table of contents">
+            <p class="toc-title">contents</p>
+            <ol>
+              <li><a href="#architecture">One bundle, two runtimes</a></li>
+              <li><a href="#web-shell">The sandboxed web shell</a></li>
+              <li><a href="#widget-language">The declarative Home Screen widget language (<code>widget.json</code>)</a></li>
+              <li><a href="#background-audio">Playing background audio from a Home Screen widget</a></li>
+              <li><a href="#state-apis">Two state APIs so Home Screen taps don't conflict</a></li>
+              <li><a href="#edit-loop">Editing and error capture from the phone</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="architecture">One bundle, two runtimes</h2>
+          <p>
+            Every VALIS applet is a small folder pushed to the daemon (via
+            <code>valis-applet push</code> from a coding session, or the
+            daemon's built-in <code>applet_*</code> tools from chat): a
+            manifest in <code>app.json</code>, an optional
+            <code>index.html</code> for the full interactive web view, an
+            optional <code>widget.json</code> for the iOS Home Screen or
+            Dynamic Island, and any static files under <code>assets/</code>.
+            An applet can ship just <code>index.html</code>, just
+            <code>widget.json</code> (like the Mac Studio dashboard), or both
+            sharing the same server state document and bundled audio files.
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 348" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VALIS Applets two-path architecture: an agent pushes one bundle to the VALIS daemon, which serves index.html into a sandboxed WebView or iframe for in-app applets and decodes widget.json directly into SwiftUI inside the iOS WidgetKit extension">
+              <!-- Top row: Agent -> VALIS Daemon -->
+              <rect x="36" y="22" width="200" height="70" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="48" y="44" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Agent Pushes Bundle</text>
+              <text x="48" y="62" fill="var(--muted)" font-family="var(--code)" font-size="10.5">app.json · index.html</text>
+              <text x="48" y="78" fill="var(--muted)" font-family="var(--code)" font-size="10.5">widget.json · assets/</text>
+
+              <line x1="236" y1="57" x2="270" y2="57" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M264 52 L271 57 L264 62" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <rect x="272" y="16" width="532" height="82" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="286" y="38" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13.5" font-weight="600">VALIS Daemon (Applets)</text>
+              <text x="790" y="38" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">SQLite + SSE</text>
+              <line x1="286" y1="48" x2="790" y2="48" stroke="var(--hairline)" />
+              <text x="286" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12">Versioned bundle files (SHA-256) and shared JSON state</text>
+              <text x="286" y="86" fill="var(--muted)" font-family="var(--code)" font-size="10.5">PUT /state (full doc, versioned)  ·  POST /state/apply (atomic ops)</text>
+
+              <!-- Two execution paths branching down -->
+              <path d="M350 98 V114 H112 V142" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M107 136 L112 143 L117 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <text x="122" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">index.html → in-app applet</text>
+
+              <line x1="506" y1="98" x2="506" y2="142" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M501 136 L506 143 L511 136" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <text x="516" y="133" fill="var(--faint)" font-family="var(--code)" font-size="10.5">widget.json + state → Home Screen</text>
+
+              <!-- Left runtime: Sandboxed Web Shell -->
+              <rect x="36" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="50" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Sandboxed Web Shell</text>
+              <text x="396" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">iOS · Mac · Web</text>
+              <line x1="50" y1="177" x2="396" y2="177" stroke="var(--hairline)" />
+              <text x="50" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">WKWebView (valis-app://&lt;slug&gt;/) or sandboxed iframe</text>
+              <text x="50" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• connect-src 'none' CSP by default (no outbound network)</text>
+              <text x="50" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Frozen window.valis bridge (state, pitch, native audio)</text>
+              <text x="50" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Bearer token stays in native Swift, never enters JS</text>
+
+              <!-- Right runtime: Native SwiftUI Renderer -->
+              <rect x="430" y="144" width="374" height="136" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="444" y="167" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Native SwiftUI Renderer</text>
+              <text x="790" y="167" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10.5">WidgetKit · ~30 MB</text>
+              <line x1="444" y1="177" x2="790" y2="177" stroke="var(--hairline)" />
+              <text x="444" y="197" fill="var(--muted)" font-family="var(--code)" font-size="10.5">No WebView, no JS — compiled SwiftUI interpreter</text>
+              <text x="444" y="218" fill="var(--text)" font-family="var(--sans)" font-size="12">• Decodes bounded widget.json tree directly to SwiftUI</text>
+              <text x="444" y="238" fill="var(--text)" font-family="var(--sans)" font-size="12">• Reads atomic JSON snapshots from shared App Group</text>
+              <text x="444" y="258" fill="var(--text)" font-family="var(--sans)" font-size="12">• Buttons run AppIntent (state) or AudioPlaybackIntent</text>
+
+              <!-- Closed-loop edit bar routed cleanly along outer left margin -->
+              <path d="M136 280 V316 H18 V57 H34" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <path d="M28 52 L35 57 L28 62" stroke="var(--orange)" stroke-width="1.35" fill="none" />
+              <line x1="136" y1="316" x2="170" y2="316" stroke="var(--orange)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <rect x="170" y="298" width="634" height="36" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="487" y="320" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="12">
+                Edit loop: captured JS errors or toolbar Chat button → agent patches bundle → SSE hot reload
+              </text>
+            </svg>
+            <figcaption>
+              One bundle format splits across two runtimes: sandboxed HTML/JS
+              for full in-app applets, and a declarative JSON UI language
+              interpreted straight into SwiftUI for native Home Screen widgets.
+            </figcaption>
+          </figure>
+
+          <h2 id="web-shell">The sandboxed web shell</h2>
+          <p>
+            Inside the iOS and macOS apps, <code>index.html</code> loads on a
+            custom URL scheme (<code>valis-app://&lt;slug&gt;/</code>) with a
+            <code>connect-src 'none'</code> Content Security Policy by default,
+            so agent-written JavaScript can't phone home or exfiltrate state
+            unless <code>app.json</code> explicitly opts into
+            <code>"allowNetwork": true</code>. The web app loads the exact same
+            bundle inside a sandboxed <code>iframe</code>.
+          </p>
+          <p>
+            The VALIS bearer token never enters JavaScript. Instead, the host
+            shell injects a frozen <code>window.valis</code> bridge that
+            proxies state reads, writes, chat handoffs, and native capabilities
+            through Swift (applets persist everything through
+            <code>window.valis.state</code> instead of
+            <code>localStorage</code>, which iOS WebKit doesn't guarantee on
+            custom schemes).
+          </p>
+          <p>
+            Using a custom URL scheme has one annoying side effect: WebKit
+            doesn't treat <code>valis-app://</code> as a browser Secure
+            Context, which disables standard <code>getUserMedia</code>
+            microphone access. Rather than poking a hole around that, applets
+            can declare <code>"allowMic": true</code> in <code>app.json</code>
+            and subscribe to a native Swift pitch detector on
+            <code>window.valis.pitch</code> (~20&nbsp;Hz frequency, clarity,
+            and RMS readings). The guitar tuner gets crisp pitch tracking
+            without ever exposing raw microphone audio to web code.
+          </p>
+
+          <h2 id="widget-language">The declarative Home Screen widget language (<code>widget.json</code>)</h2>
+          <p>
+            On iOS, you can't download and run new code inside a Home Screen
+            widget. iOS code-signing blocks shipping Swift at runtime,
+            WidgetKit forbids WebViews and JS engines, and the extension only
+            gets ~30&nbsp;MB of RAM to snapshot a compiled SwiftUI tree before
+            iOS freezes it (you also can't safely share a live SQLite database
+            inside an App Group).<sup class="note-ref">1</sup>
+          </p>
+          <aside class="sidenote">
+            <span class="sn-num">1</span>
+            Putting live SQLite inside an iOS App Group shared with an
+            extension invites <code>0xdead10cc</code> kills when iOS suspends
+            the app while holding a file lock. Atomic JSON snapshots plus a
+            shared Keychain access group avoid that whole failure mode.
+          </aside>
+          <p>
+            To let agents build and iterate on native Home Screen widgets
+            without touching Xcode, VALIS ships a compiled SwiftUI interpreter
+            inside the WidgetKit extension and defines a small declarative UI
+            language in <code>widget.json</code>. Instead of shipping code,
+            agents push a JSON view tree that the extension decodes and renders
+            against an atomic JSON state snapshot:
+          </p>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>Layout &amp; display</dt>
+              <dd><code>vstack</code>, <code>hstack</code>, <code>zstack</code>, <code>spacer</code>, and <code>divider</code> arrange <code>text</code>, SF <code>symbol</code>, bundled <code>image</code> (no remote URLs), <code>progress</code>, <code>gauge</code>, and native Swift Charts <code>chart</code> nodes (<code>line</code>, <code>area</code>, or <code>bar</code> sparklines).</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Bindings &amp; timers</dt>
+              <dd>Strings interpolate <code>{{state...}}</code> from the server-synced snapshot and <code>{{ui...}}</code> from client-local UI and audio state. Dates with <code>"format": "relative"</code> or <code>"timer"</code> hand off to iOS's native ticking <code>Text(date, style: .relative)</code> — that's how the <code>4 sec</code> counter in the Mac Studio screenshot ticks live without burning WidgetKit reloads.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Bounded logic</dt>
+              <dd><code>when</code> evaluates comparisons (<code>eq</code>, <code>gt</code>, <code>gte</code>, <code>truthy</code>, etc. — e.g. turning the GPU percentage amber above 80%) and <code>forEach</code> iterates arrays or keyed objects up to 12 items. There is no general scripting, and validation caps every spec at depth 8, 192 nodes, and 180 chart points so a bad LLM edit can't blow the 30&nbsp;MB extension budget.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Sizes &amp; Live Activities</dt>
+              <dd>One file can define per-size trees under <code>layouts</code> (<code>small</code>, <code>medium</code>, <code>large</code>, <code>extraLargePortrait</code>, plus Lock Screen accessory slots) or a single <code>root</code> fallback, along with an optional <code>liveActivity</code> tree for the Dynamic Island.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Declarative actions</dt>
+              <dd>Instead of JS click handlers, a <code>button</code> declares server state <code>ops</code>, instant client-only <code>localOps</code> (e.g. flipping a tab inside a widget with zero network call), <code>refresh: true</code> (the refresh icon in the Mac Studio header), or a native background <code>audio</code> command.</dd>
+            </div>
+          </dl>
+
+          <p>
+            Inside the extension, a recursive SwiftUI view switches directly on
+            <code>node.type</code> to emit real SwiftUI primitives —
+            deliberately avoiding <code>AnyView</code> type erasure, because
+            WidgetKit strips interactivity from <code>Button(intent:)</code> if
+            a view is type-erased. The web app ships a matching JS interpreter
+            tested against shared conformance fixtures so the same
+            <code>widget.json</code> renders in a browser too. Here's a trimmed
+            slice of the actual <code>widget.json</code> behind the Mac Studio
+            Home Screen widget above:
+          </p>
+          <pre><code>{
+  "schemaVersion": 1,
+  "title": "Mac Studio",
+  "layouts": {
+    "extraLargePortrait": {
+      "type": "vstack",
+      "children": [
+        {
+          "type": "hstack",
+          "children": [
+            { "type": "symbol", "name": "bolt.fill" },
+            { "type": "text", "text": "Mac Studio" },
+            {
+              "type": "text",
+              "text": "{{state.synced_at}}",
+              "format": "relative"
+            },
+            {
+              "type": "button",
+              "symbol": "arrow.clockwise",
+              "action": { "refresh": true }
+            }
+          ]
+        },
+        {
+          "type": "when",
+          "path": "gpu.util",
+          "gte": 80,
+          "then": {
+            "type": "text",
+            "text": "{{state.card.gpu_pct}}",
+            "color": "amber"
+          },
+          "else": {
+            "type": "text",
+            "text": "{{state.card.gpu_pct}}",
+            "color": "ink"
+          }
+        },
+        {
+          "type": "chart",
+          "path": "history.gpu",
+          "kind": "area",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "type": "forEach",
+          "path": "models",
+          "item": "m",
+          "maxItems": 3,
+          "children": [
+            {
+              "type": "hstack",
+              "children": [
+                { "type": "text", "text": "{{m.name}}" },
+                { "type": "spacer" },
+                {
+                  "type": "text",
+                  "text": "{{m.state}} · {{m.resident_gb}} GB"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}</code></pre>
+
+          <h2 id="background-audio">Playing background audio from a Home Screen widget</h2>
+          <p>
+            Originally, applets that played sound (like Practice Loops) could
+            only run inside the app's WebView, because Web Audio stops the
+            moment iOS suspends the app — and a WidgetKit extension can't hold
+            an audio session alive inside its 30&nbsp;MB sandbox. That felt
+            like a real limitation: music apps on iOS have Home Screen widgets
+            that start playback with one tap without launching the app.
+          </p>
+          <p>
+            The hook Apple exposes for that is
+            <code>AudioPlaybackIntent</code>. When a <code>widget.json</code>
+            button declares an <code>audio</code> action (<code>play</code>,
+            <code>pause</code>, <code>toggle</code>, <code>restart</code>, or
+            <code>sync</code>), the SwiftUI renderer attaches
+            <code>WidgetAudioIntent</code> — an intent conforming to
+            <code>AudioPlaybackIntent</code> with
+            <code>openAppWhenRun = false</code> and
+            <code>supportedModes = .background</code>. Tapping Play on the
+            Home Screen tells iOS to wake the main <code>VALIS-iOS</code>
+            process silently in the background (with the <code>audio</code>
+            background mode) and run the intent there instead of inside the
+            WidgetKit extension.
+          </p>
+
+          <figure class="breakout plate">
+            <svg viewBox="0 0 820 218" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Home Screen widget tapping AudioPlaybackIntent wakes VALIS-iOS in the background to drive AVAudioEngine, update Lock Screen Now Playing, write live audio state to the App Group for WidgetKit redraws, and share the same engine with the in-app WebView">
+              <!-- Column labels -->
+              <text x="16" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">home screen (widgetkit)</text>
+              <text x="278" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">valis-ios (background audio)</text>
+              <text x="582" y="20" fill="var(--faint)" font-family="var(--code)" font-size="11">synced surfaces</text>
+
+              <!-- Left: WidgetKit button -->
+              <rect x="16" y="34" width="210" height="106" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="28" y="56" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="600">Widget Audio Button</text>
+              <line x1="28" y1="66" x2="214" y2="66" stroke="var(--hairline)" />
+              <text x="28" y="86" fill="var(--muted)" font-family="var(--code)" font-size="10.5">AudioPlaybackIntent</text>
+              <text x="28" y="104" fill="var(--faint)" font-family="var(--code)" font-size="10">openAppWhenRun = false</text>
+              <text x="28" y="120" fill="var(--faint)" font-family="var(--code)" font-size="10">reads {{ui.audio.*}}</text>
+
+              <!-- Arrow: WidgetKit -> Main App -->
+              <line x1="226" y1="86" x2="274" y2="86" stroke="var(--orange)" stroke-width="1.35" />
+              <path d="M268 81 L275 86 L268 91" stroke="var(--orange)" stroke-width="1.35" fill="none" />
+              <text x="251" y="76" text-anchor="middle" fill="var(--orange-ink)" font-family="var(--code)" font-size="9.5">wakes</text>
+
+              <!-- Middle: VALIS-iOS AVAudioEngine -->
+              <rect x="276" y="34" width="256" height="132" rx="4" fill="var(--bg)" stroke="var(--orange)" stroke-width="1.5" />
+              <text x="290" y="56" fill="var(--orange-ink)" font-family="var(--sans)" font-size="13" font-weight="600">WidgetAudioEngine</text>
+              <text x="518" y="56" text-anchor="end" fill="var(--faint)" font-family="var(--code)" font-size="10">AVAudioEngine</text>
+              <line x1="290" y1="66" x2="518" y2="66" stroke="var(--hairline)" />
+              <text x="290" y="86" fill="var(--text)" font-family="var(--sans)" font-size="12">• Bundled loop audio (.m4a/.wav)</text>
+              <text x="290" y="106" fill="var(--text)" font-family="var(--sans)" font-size="12">• AVAudioUnitTimePitch BPM scaling</text>
+              <text x="290" y="126" fill="var(--text)" font-family="var(--sans)" font-size="12">• Real-time CoreAudio click synth</text>
+              <text x="290" y="146" fill="var(--muted)" font-family="var(--code)" font-size="10">writes widget-audio-state.json</text>
+
+              <!-- Right top: Lock Screen Now Playing -->
+              <rect x="582" y="34" width="222" height="58" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="594" y="55" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">Lock Screen Now Playing</text>
+              <text x="594" y="75" fill="var(--muted)" font-family="var(--code)" font-size="10">MPNowPlayingInfoCenter + controls</text>
+
+              <!-- Right bottom: In-app WKWebView -->
+              <rect x="582" y="108" width="222" height="58" rx="4" fill="var(--bg)" stroke="var(--hairline)" />
+              <text x="594" y="129" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="600">In-App WebView Bridge</text>
+              <text x="594" y="149" fill="var(--muted)" font-family="var(--code)" font-size="10">window.valis.audio (same engine)</text>
+
+              <!-- Arrows: Engine -> Right cards -->
+              <path d="M532 63 H580" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M574 58 L581 63 L574 68" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <path d="M534 137 H580" stroke="var(--muted)" stroke-width="1.35" />
+              <path d="M574 132 L581 137 L574 142" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <path d="M540 132 L533 137 L540 142" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+
+              <!-- Feedback loop: Engine -> App Group snapshot -> WidgetKit redraw -->
+              <path d="M404 166 V194 H121 V142" stroke="var(--muted)" stroke-width="1.35" stroke-dasharray="4 3" />
+              <path d="M116 148 L121 141 L126 148" stroke="var(--muted)" stroke-width="1.35" fill="none" />
+              <text x="262" y="188" text-anchor="middle" fill="var(--faint)" font-family="var(--code)" font-size="10">App Group snapshot + WidgetCenter reload</text>
+            </svg>
+            <figcaption>
+              <code>AudioPlaybackIntent</code> hands playback off from the
+              30&nbsp;MB WidgetKit extension to the main app's native audio
+              engine, keeping Home Screen buttons, Lock Screen controls, and
+              the in-app WebView in sync.
+            </figcaption>
+          </figure>
+
+          <p>
+            Inside <code>VALIS-iOS</code>, <code>WidgetAudioEngine</code> runs
+            a native <code>AVAudioEngine</code> graph over local bundled audio
+            files (no remote URLs): <code>AVAudioPlayerNode</code> handles
+            seamless loop points, <code>AVAudioUnitTimePitch</code> scales
+            tempo without shifting pitch (so an agent-authored loop recorded at
+            120&nbsp;BPM plays cleanly at 60&nbsp;BPM), and an allocation-free
+            <code>AVAudioSourceNode</code> synthesizes an optional beat click
+            on CoreAudio's real-time thread. State changes update Lock Screen
+            Now Playing controls via <code>MPNowPlayingInfoCenter</code> and
+            write an atomic JSON snapshot back into the App Group so
+            <code>{{ui.audio.playing}}</code> and <code>{{ui.audio.bpm}}</code>
+            flip the Home Screen widget from Play to Pause immediately.
+          </p>
+          <p>
+            The in-app WebView exposes the exact same engine over
+            <code>window.valis.audio</code>. You can hit Play on a chord loop
+            from your Home Screen, lock your phone, or open the full Practice
+            Loops applet to watch the bar chart and drag the tempo slider
+            without the audio restarting or the two views drifting out of sync.
+          </p>
+
+          <h2 id="state-apis">Two state APIs so Home Screen taps don't conflict</h2>
+          <p>
+            Full applets inside VALIS often edit a whole JSON document at once
+            (a settings panel, a practice log, etc.). For that,
+            <code>PUT /state</code> takes the replacement document plus the
+            last revision the client saw; if another device wrote in the
+            meantime, the server rejects it with a <code>409</code> conflict so
+            you don't silently clobber edits.
+          </p>
+          <p>
+            Interactive Home Screen widgets have the opposite problem. iOS only
+            refreshes WidgetKit timelines periodically, so the widget sitting
+            on your Home Screen might still be rendering revision&nbsp;4 while
+            the Studio is already on revision&nbsp;7. If tapping a
+            <code>+1</code> button sent a full-document <code>PUT</code> at
+            revision&nbsp;4, it would bounce with a conflict every time — and
+            overwriting blindly would wipe out whatever you changed on your
+            Mac.
+          </p>
+          <p>
+            Instead, Home Screen buttons run a Swift <code>AppIntent</code>
+            that posts the small operation list from <code>widget.json</code>
+            (<code>inc</code>, <code>toggle</code>, <code>set</code>,
+            <code>push</code>, <code>delete</code>) plus a per-tap idempotency
+            key to <code>POST /state/apply</code>. Because the extension reads
+            the bearer token directly from a shared Keychain access group, taps
+            reach the Studio and redraw the widget even if the main app isn't
+            running. The daemon applies the op against the <em>current</em>
+            server state and returns the fresh snapshot — and for lists like
+            checklists, applets key items by ID instead of array index so
+            tapping row&nbsp;2 on a stale screen can't toggle the wrong item.
+          </p>
+
+          <h2 id="edit-loop">Editing and error capture from the phone</h2>
+          <p>
+            To iterate on an applet directly from the couch, every applet
+            screen has a Chat button in its toolbar that opens a thread pointed
+            at that slug. The native shell also catches uncaught WebView JS
+            errors and rejected promises and posts them back to the daemon
+            tagged with the bundle's SHA-256 hash, so old errors drop off
+            automatically the moment a new version ships. When something
+            breaks, an <em>Ask VALIS to fix</em> button hands the error log
+            straight into chat; the agent patches the bundle, pushes it, and
+            the daemon sends an SSE event that hot-reloads the open WebView.
+          </p>
+
+          <nav class="article-nav" aria-label="Article navigation">
+            <a href="/blog/valis/">← VALIS: my home-rolled agent system</a>
+            <a href="/">Luke Belliveau</a>
+          </nav>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <ul>
+          <li><a href="https://github.com/lukebelliveau">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/lukebelliveau/">LinkedIn</a></li>
+          <li><a href="mailto:hi@lukebelliveau.dev">hi@lukebelliveau.dev</a></li>
+        </ul>
+        <span>© 2026 Luke Belliveau</span>
+      </footer>
+    </div>
+  </body>
+</html>
