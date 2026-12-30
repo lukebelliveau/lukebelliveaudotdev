@@ -3,12 +3,12 @@ main = "worker.js"
 compatibility_date = "2026-12-30"
 workers_dev = false
 
-[vars]
-ORIGIN = "https://www.lukebelliveau.dev"
-
 # Custom domains attach automatically once lubaloop.org is a zone on the
 # Cloudflare account you deploy to.
 routes = [
   { pattern = "lubaloop.org", custom_domain = true },
   { pattern = "www.lubaloop.org", custom_domain = true },
 ]
+
+[vars]
+ORIGIN = "https://www.lukebelliveau.dev"
